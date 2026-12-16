@@ -1,0 +1,10 @@
+# Godot 4
+.godot/
+*.translation
+
+# Exports
+export/
+build/
+*.exe
+*.pck
+*.apk

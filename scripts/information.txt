@@ -1,0 +1,10 @@
+Synopsis : 
+Le personnage principal (Mark) rencontre un individu qui lui parlera d'une relique très ancienne ,
+localisée dans un donjon gardé secret depuis des milliers d'années.
+D'après la légende , il s'agirait du crâne d'un roi très ancien capable d'exauser n'importe quel voeux.
+Ignorant tous les défis qui l'attendent , Mark n'hésite pas une seule seconde à se lancer à l'aventure ; pour lui ,
+il ne s'agit là que d'un donjon comme les autres.
+
+Typographie :
+UnifrakturCook (principal)
+MedievalSharp (dialogue)

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dandx3qjc78i7"]
+
+[ext_resource type="Script" uid="uid://bd5bh7isatm30" path="res://scripts/sortie.gd" id="1"]
+
+[node name="Sortie" type="Area2D" unique_id=110837647]
+script = ExtResource("1")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1815104223]

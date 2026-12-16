@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://b0crlilag8fso"]
+
+[ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://3kctj2cwtcql" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://bgiw5uffx85yw" path="res://scenes/borne.tscn" id="5"]
+
+[node name="LieuMarche" type="Node2D" unique_id=1957255037]
+script = ExtResource("1")
+nom_lieu = "marche"
+titre = "Le marché"
+couleur_fond = Color(0.961, 0.902, 0.784, 1)
+dialogue_arrivee = "marche_arrivee"
+minijeu_scene = "res://scenes/minijeux/minijeu_tri.tscn"
+minijeu_nom = "tri_marche"
+
+[node name="Depart" type="Marker2D" parent="." unique_id=188334751]
+position = Vector2(640, 540)
+
+[node name="Retour" parent="." unique_id=655982077 instance=ExtResource("4")]
+position = Vector2(640, 664)
+destination = "res://scenes/carte.tscn"
+point_arrivee = "DepuisMarche"
+libelle = "Retour à la carte"
+taille = Vector2(260, 90)
+
+[node name="PnjRado" parent="." unique_id=2000812427 instance=ExtResource("3")]
+position = Vector2(380, 300)
+nom_affiche = "Rado"
+dialogue_id = "marche_rado"
+dialogue_apres = "marche_rado_apres"
+drapeau_apres = "minijeu_tri_marche_reussi"
+couleur = Color(0.894, 0.341, 0.18, 1)
+
+[node name="Borne" parent="." unique_id=1285970666 instance=ExtResource("5")]
+position = Vector2(920, 300)
+libelle = "Défi"
+
+[node name="Joueur" parent="." unique_id=1864733207 instance=ExtResource("2")]
+position = Vector2(640, 540)

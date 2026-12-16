@@ -1,0 +1,72 @@
+{
+  "carte_intro": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Bienvenue ! Trois lieux t'attendent : le marché, la rivière et la colline.",
+      "Déplace-toi avec les flèches ou ZQSD. Appuie sur E pour parler ou agir.",
+      "Commence par le marché."
+    ]
+  },
+  "marche_arrivee": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Le marché est en pleine effervescence.",
+      "Rado semble avoir besoin d'aide pour trier sa marchandise."
+    ]
+  },
+  "marche_rado": {
+    "nom": "Rado",
+    "lignes": [
+      "Bonjour ! Mes paniers sont tous mélangés.",
+      "Va voir la borne « Défi » : trie les fruits mûrs à gauche, les abîmés à droite."
+    ]
+  },
+  "marche_rado_apres": {
+    "nom": "Rado",
+    "lignes": [
+      "Merci, tu m'as sauvé la matinée !",
+      "Prends cette clé de bois. Elle ouvrira le chemin de la rivière."
+    ],
+    "donne_objet": "Clé de bois"
+  },
+  "riviere_arrivee": {
+    "nom": "Narrateur",
+    "lignes": [
+      "L'eau coule doucement. Soa pêche sur la berge."
+    ]
+  },
+  "riviere_soa": {
+    "nom": "Soa",
+    "lignes": [
+      "Les poissons ne mordent plus. Peux-tu m'aider à trier mes prises ?"
+    ]
+  },
+  "riviere_soa_apres": {
+    "nom": "Soa",
+    "lignes": [
+      "Bravo ! Voici une plume de héron, un porte-bonheur.",
+      "Tojo t'attend en haut de la colline."
+    ],
+    "donne_objet": "Plume de héron"
+  },
+  "colline_arrivee": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Le vent souffle fort au sommet. Tojo regarde l'horizon."
+    ]
+  },
+  "colline_tojo": {
+    "nom": "Tojo",
+    "lignes": [
+      "Tu as fait un long chemin. Un dernier défi, et l'histoire est complète."
+    ]
+  },
+  "colline_tojo_apres": {
+    "nom": "Tojo",
+    "lignes": [
+      "Tu as réuni tous les indices.",
+      "Voici la fin de cet exemple. À vous d'écrire la vraie histoire !"
+    ],
+    "pose_drapeau": "fin_jeu"
+  }
+}

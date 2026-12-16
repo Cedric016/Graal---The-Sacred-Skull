@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bgiw5uffx85yw"]
+
+[ext_resource type="Script" uid="uid://c3mygm6xtpipl" path="res://scripts/interactif.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 34.0
+
+[node name="Borne" type="Area2D" unique_id=1375900137]
+script = ExtResource("1")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1313852696]
+shape = SubResource("1")
