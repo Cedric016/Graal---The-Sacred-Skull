@@ -1,29 +1,13 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c4mc0jpadfav6"]
 
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_idle_front.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_idle_back.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_idle_left.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_idle_right.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_walk_front.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_walk_back.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_walk_left.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_walk_right.png" id="8"]
-
-[sub_resource type="AtlasTexture" id="idle_front_0"]
-atlas = ExtResource("1")
-region = Rect2(0, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="idle_front_1"]
-atlas = ExtResource("1")
-region = Rect2(96, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="idle_front_2"]
-atlas = ExtResource("1")
-region = Rect2(192, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="idle_front_3"]
-atlas = ExtResource("1")
-region = Rect2(288, 0, 96, 128)
+[ext_resource type="Texture2D" uid="uid://v0e3c7wsmpo0" path="res://assets/images/sprites/player/normalized/player_idle_front.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://be4ebn1m8w51p" path="res://assets/images/sprites/player/normalized/player_idle_back.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dqdefgnvh5ft2" path="res://assets/images/sprites/player/normalized/player_idle_left.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://cfn58t1c8gove" path="res://assets/images/sprites/player/normalized/player_idle_right.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://d2a7nbdi1ad07" path="res://assets/images/sprites/player/normalized/player_walk_front.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://cmryjxuc6gu6u" path="res://assets/images/sprites/player/normalized/player_walk_back.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://bsulo1mr5xxxn" path="res://assets/images/sprites/player/normalized/player_walk_left.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://dxwpfy6pmjmoc" path="res://assets/images/sprites/player/normalized/player_walk_right.png" id="8"]
 
 [sub_resource type="AtlasTexture" id="idle_back_0"]
 atlas = ExtResource("2")
@@ -39,6 +23,22 @@ region = Rect2(192, 0, 96, 128)
 
 [sub_resource type="AtlasTexture" id="idle_back_3"]
 atlas = ExtResource("2")
+region = Rect2(288, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_front_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_front_1"]
+atlas = ExtResource("1")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_front_2"]
+atlas = ExtResource("1")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_front_3"]
+atlas = ExtResource("1")
 region = Rect2(288, 0, 96, 128)
 
 [sub_resource type="AtlasTexture" id="idle_left_0"]
@@ -73,22 +73,6 @@ region = Rect2(192, 0, 96, 128)
 atlas = ExtResource("4")
 region = Rect2(288, 0, 96, 128)
 
-[sub_resource type="AtlasTexture" id="walk_front_0"]
-atlas = ExtResource("5")
-region = Rect2(0, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="walk_front_1"]
-atlas = ExtResource("5")
-region = Rect2(96, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="walk_front_2"]
-atlas = ExtResource("5")
-region = Rect2(192, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="walk_front_3"]
-atlas = ExtResource("5")
-region = Rect2(288, 0, 96, 128)
-
 [sub_resource type="AtlasTexture" id="walk_back_0"]
 atlas = ExtResource("6")
 region = Rect2(0, 0, 96, 128)
@@ -103,6 +87,22 @@ region = Rect2(192, 0, 96, 128)
 
 [sub_resource type="AtlasTexture" id="walk_back_3"]
 atlas = ExtResource("6")
+region = Rect2(288, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_front_0"]
+atlas = ExtResource("5")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_front_1"]
+atlas = ExtResource("5")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_front_2"]
+atlas = ExtResource("5")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_front_3"]
+atlas = ExtResource("5")
 region = Rect2(288, 0, 96, 128)
 
 [sub_resource type="AtlasTexture" id="walk_left_0"]
@@ -141,23 +141,6 @@ region = Rect2(288, 0, 96, 128)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("idle_front_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("idle_front_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("idle_front_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("idle_front_3")
-}],
-"loop": true,
-"name": &"idle_front",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
 "texture": SubResource("idle_back_0")
 }, {
 "duration": 1.0,
@@ -169,8 +152,25 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_back_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_back",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_front_3")
+}],
+"loop": 1,
+"name": &"idle_front",
 "speed": 5.0
 }, {
 "frames": [{
@@ -186,7 +186,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_left_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_left",
 "speed": 5.0
 }, {
@@ -203,26 +203,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_right_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_right",
 "speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("walk_front_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("walk_front_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("walk_front_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("walk_front_3")
-}],
-"loop": true,
-"name": &"walk_front",
-"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -237,8 +220,25 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("walk_back_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_back",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_front_3")
+}],
+"loop": 1,
+"name": &"walk_front",
 "speed": 8.0
 }, {
 "frames": [{
@@ -254,7 +254,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("walk_left_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_left",
 "speed": 8.0
 }, {
@@ -271,7 +271,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("walk_right_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_right",
 "speed": 8.0
 }]
