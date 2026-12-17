@@ -192,9 +192,21 @@ func _finir(reussi: bool) -> void:
 	_jouer_effet_fin(reussi)
 	var score := int(max(0.0, temps_restant)) * 10 + reservoirs_couverts * 50
 	if reussi:
-		GameState.ajouter_objet("cle_1")
+		_jouer_son("res://assets/audio/ui_victory.wav")
+	else:
+		_jouer_son("res://assets/audio/ui_game_over.wav")
+
 	terminer(reussi, score)
 
 func _mettre_a_jour_texte() -> void:
 	label_temps.text = "Temps : " + str(int(max(0.0, temps_restant)))
 	label_compteur.text = "Couverts : " + str(reservoirs_couverts) + " / " + str(nombre_reservoirs)
+
+func _jouer_son(chemin: String) -> void:
+	if not ResourceLoader.exists(chemin):
+		return
+	var lecteur := AudioStreamPlayer.new()
+	lecteur.stream = load(chemin)
+	add_child(lecteur)
+	lecteur.play()
+	lecteur.finished.connect(lecteur.queue_free)
