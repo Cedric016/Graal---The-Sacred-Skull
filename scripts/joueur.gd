@@ -2,10 +2,13 @@ class_name Joueur
 extends CharacterBody2D
 ## Personnage contrôlé par le joueur (vue de dessus).
 ## Déplacement : flèches ou ZQSD. Interaction : E, Espace ou Entrée.
-## Remplacez le dessin (_draw) par un AnimatedSprite2D pour habiller le personnage.
+## Habillage : AnimatedSprite2D « Sprite » (animations idle_* et walk_*,
+## dans les directions front, back, left, right).
 
 @export var vitesse := 240.0
-@export var couleur := Color("76B729")
+
+## Dernière direction regardée : front, back, left ou right.
+var direction := "front"
 
 
 func _ready() -> void:
@@ -22,6 +25,19 @@ func _physics_process(_delta: float) -> void:
 	else:
 		velocity = Input.get_vector("gauche", "droite", "haut", "bas") * vitesse
 	move_and_slide()
+	_animer()
+
+
+func _animer() -> void:
+	var sprite: AnimatedSprite2D = $Sprite
+	if velocity.length() < 1.0:
+		sprite.play("idle_" + direction)
+		return
+	if absf(velocity.x) > absf(velocity.y):
+		direction = "right" if velocity.x > 0 else "left"
+	else:
+		direction = "front" if velocity.y > 0 else "back"
+	sprite.play("walk_" + direction)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -45,9 +61,3 @@ func _on_zone_area_exited(cible: Area2D) -> void:
 	if cible.has_method("set_proche"):
 		cible.set_proche(false)
 
-
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, 18, couleur)
-	draw_arc(Vector2.ZERO, 18, 0, TAU, 32, Color("222E76"), 3.0)
-	draw_circle(Vector2(-6, -4), 3, Color("222E76"))
-	draw_circle(Vector2(6, -4), 3, Color("222E76"))
