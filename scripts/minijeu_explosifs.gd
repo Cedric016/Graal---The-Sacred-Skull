@@ -1,6 +1,4 @@
-extends Control
-
-signal minijeu_termine(reussi: bool, score: int)
+extends Minijeu
 
 @export var duree_secondes: float = 30.0
 @export var nombre_reservoirs: int = 6
@@ -14,6 +12,8 @@ var boite_tenue: Control = null
 var decalage_souris: Vector2 = Vector2.ZERO
 var reservoirs_pris: Array[Control] = []
 
+var racine_ui: Control
+var label_consigne: Label
 var label_temps: Label
 var label_compteur: Label
 var rect_flash: ColorRect
@@ -22,6 +22,8 @@ var reservoirs: Array[Control] = []
 var boites: Array[Control] = []
 
 func _ready() -> void:
+	if nom_minijeu == "minijeu":
+		nom_minijeu = "explosifs"
 	temps_restant = duree_secondes
 	reservoirs_couverts = 0
 	actif = true
@@ -34,30 +36,48 @@ func _ready() -> void:
 	timer.start()
 
 func _creer_ui() -> void:
+	racine_ui = Control.new()
+	racine_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(racine_ui)
+
+	var fond := ColorRect.new()
+	fond.color = Color(0.14, 0.14, 0.17, 1.0)
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
+	racine_ui.add_child(fond)
+
+	label_consigne = Label.new()
+	label_consigne.text = "Couvrez les 6 réservoirs d'explosifs avant la fin du temps !"
+	label_consigne.position = Vector2(24, 16)
+	racine_ui.add_child(label_consigne)
+
 	label_temps = Label.new()
-	label_temps.position = Vector2(24, 20)
-	add_child(label_temps)
+	label_temps.position = Vector2(24, 46)
+	racine_ui.add_child(label_temps)
 
 	label_compteur = Label.new()
-	label_compteur.position = Vector2(24, 52)
-	add_child(label_compteur)
+	label_compteur.position = Vector2(24, 76)
+	racine_ui.add_child(label_compteur)
 
 	rect_flash = ColorRect.new()
 	rect_flash.color = Color(1, 1, 1, 0)
 	rect_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect_flash.z_index = 50
-	add_child(rect_flash)
+	racine_ui.add_child(rect_flash)
 
 	_mettre_a_jour_texte()
 
 func _creer_elements() -> void:
+	reservoirs.clear()
+	boites.clear()
+	reservoirs_pris.clear()
 	for i in range(nombre_reservoirs):
 		var res := ColorRect.new()
 		res.size = Vector2(64, 64)
 		res.color = Color(0.85, 0.25, 0.2)
 		res.position = Vector2(180 + i * 130, 380)
-		add_child(res)
+		racine_ui.add_child(res)
 		reservoirs.append(res)
 
 		var boite := ColorRect.new()
@@ -66,7 +86,7 @@ func _creer_elements() -> void:
 		boite.position = Vector2(180 + i * 130, 160)
 		boite.z_index = 5
 		boite.gui_input.connect(_sur_input_boite.bind(boite))
-		add_child(boite)
+		racine_ui.add_child(boite)
 		boites.append(boite)
 
 func _sur_input_boite(event: InputEvent, boite: Control) -> void:
@@ -89,7 +109,7 @@ func commencer_glisser(boite: Control, pos_souris: Vector2) -> void:
 
 func _process(_delta: float) -> void:
 	if boite_tenue != null and actif:
-		boite_tenue.global_position = get_global_mouse_position() + decalage_souris
+		boite_tenue.global_position = racine_ui.get_global_mouse_position() + decalage_souris
 
 func terminer_glisser(zones: Array[Control]) -> void:
 	if boite_tenue == null:
@@ -167,12 +187,13 @@ func _finir(reussi: bool) -> void:
 	if not actif:
 		return
 	actif = false
-	timer.stop()
+	if timer != null:
+		timer.stop()
 	_jouer_effet_fin(reussi)
 	var score := int(max(0.0, temps_restant)) * 10 + reservoirs_couverts * 50
-	if has_method("terminer"):
-		call("terminer", reussi, score)
-	minijeu_termine.emit(reussi, score)
+	if reussi:
+		GameState.ajouter_objet("cle_1")
+	terminer(reussi, score)
 
 func _mettre_a_jour_texte() -> void:
 	label_temps.text = "Temps : " + str(int(max(0.0, temps_restant)))

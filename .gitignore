@@ -8,3 +8,6 @@ build/
 *.exe
 *.pck
 *.apk
+
+.DS_Store
+**/.DS_Store
