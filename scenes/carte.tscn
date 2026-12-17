@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://1iauu6k7nmb"]
 
 [ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://3kctj2cwtcql" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dandx3qjc78i7" path="res://scenes/sortie.tscn" id="3"]
 
 [node name="Carte" type="Node2D" unique_id=1589537216]
 script = ExtResource("1")
