@@ -56,6 +56,7 @@ func _ready() -> void:
 	_creer_murs()
 	_creer_hud()
 	_placer_joueur()
+	GameState.entrer_lieu(scene_file_path, titre)
 	# Les noms écrits près des portes sont masqués : le nom du lieu s'affiche à l'entrée.
 	if has_node("Etiquettes"):
 		get_node("Etiquettes").visible = false
@@ -141,7 +142,10 @@ func _placer_joueur() -> void:
 		joueur.position = get_node(repere).position
 	elif has_node("Depart"):
 		joueur.position = get_node("Depart").position
+	if GameState.position_reprise != null:     # partie reprise avec « Continuer »
+		joueur.position = GameState.position_reprise
 	GameState.point_arrivee = ""
+	GameState.position_reprise = null
 
 
 func _creer_murs() -> void:

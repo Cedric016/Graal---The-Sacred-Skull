@@ -13,6 +13,7 @@ func interagir() -> void:
 		get_node("Sprite").visible = false
 	await Dialogue.jouer(dialogue_fin)
 	GameState.poser_drapeau("fin_jeu")
+	GameState.terminer_partie()     # histoire finie : la sauvegarde est effacée
 	_ecran_de_fin()
 
 

@@ -9,7 +9,9 @@ extends CanvasLayer
 const SON_PAUSE := "res://assets/audio/ui/ui_pause.wav"
 const SCENE_MENU := "res://scenes/menu_principal.tscn"
 const CHOIX := ["Reprendre", "Menu principal", "Quitter le jeu"]
-const AVERTISSEMENTS := ["", "Retour au menu : la partie en cours sera perdue.", "Quitter : la partie en cours sera perdue."]
+const TEXTE_SAUVEGARDE := "Ta partie est sauvegardée : tu pourras la continuer."
+const TEXTE_EPREUVE := "Partie sauvegardée, mais l'épreuve en cours sera à recommencer."
+const TEXTE_DIALOGUE := "Dialogue en cours : tu reprendras à la sauvegarde précédente."
 
 const OR := Color("f2c45a")
 const PIERRE := Color("c9c0b0")
@@ -106,6 +108,8 @@ func fermer() -> void:
 
 
 func _valider(i: int) -> void:
+	if i > 0:
+		GameState.sauvegarder()
 	match i:
 		0:
 			fermer()
@@ -121,6 +125,18 @@ func _valider(i: int) -> void:
 			Transition.aller_vers(SCENE_MENU, 0.6)
 		2:
 			get_tree().quit()
+
+
+## Sous « Menu principal » et « Quitter le jeu » : ce que devient la partie.
+func _maj_avertissement(i: int) -> void:
+	if i == 0 or not GameState.partie_active:
+		_avertissement.text = ""
+	elif Dialogue.actif:
+		_avertissement.text = TEXTE_DIALOGUE
+	elif get_tree().current_scene is Minijeu:
+		_avertissement.text = TEXTE_EPREUVE
+	else:
+		_avertissement.text = TEXTE_SAUVEGARDE
 
 
 func _maj_infos() -> void:
@@ -205,9 +221,9 @@ func _construire() -> void:
 	_liste.position = Vector2(50, 220)
 	_panneau.add_child(_liste)
 	_liste.choisi.connect(_valider)
-	_liste.selection_changee.connect(func(i: int): _avertissement.text = AVERTISSEMENTS[i])
+	_liste.selection_changee.connect(_maj_avertissement)
 
-	_avertissement = _label("", 20, Color("e08a6e"))
+	_avertissement = _label("", 20, Color("d8b878"))
 	_avertissement.position = Vector2(0, 422)
 	_avertissement.size = Vector2(_panneau.size.x, 28)
 	_panneau.add_child(_avertissement)

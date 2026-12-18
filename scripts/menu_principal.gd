@@ -3,22 +3,27 @@ extends Control
 ##
 ## Fond : main_menu_bg.png (léger zoom lent, braises des braseros, poussière dorée).
 ## Logo : graal_logo_menu.png (détouré par tools/preparer_logo.py), en haut.
-## Choix : « Nouvelle partie » et « Quitter le jeu » (ListeChoix : flèches, Z/S ou souris
+## Choix : « Continuer » (seulement s'il y a une partie sauvegardée), « Nouvelle partie » et « Quitter le jeu » (ListeChoix : flèches, Z/S ou souris
 ## pour choisir avec le son ui_confirm ; Entrée, Espace, E ou clic pour valider).
 ## Musique : music_main_menu.ogg, en boucle, coupée en fondu au lancement de la partie.
 
 const FOND := "res://assets/images/backgrounds/main_menu_bg.png"
 const LOGO := "res://assets/images/logos/graal_logo_menu.png"
 const MUSIQUE := "res://assets/audio/music/music_main_menu.ogg"
-const SCENE_JEU := "res://scenes/foret.tscn"
 
 const PIERRE := Color("c9c0b0")
 const SOMBRE := Color("120c08")
 
-const CHOIX := ["Nouvelle partie", "Quitter le jeu"]
+const CONTINUER := "Continuer"
+const NOUVELLE := "Nouvelle partie"
+const QUITTER := "Quitter le jeu"
 
 var _temps := 0.0
 var _liste: ListeChoix
+var _choix: Array[String] = [NOUVELLE, QUITTER]
+var _sauvegarde: Dictionary = {}
+## Sous la liste : où en est la partie sauvegardée, ou ce que devient l'ancienne.
+var _info: Label
 
 var _fond: TextureRect
 var _logo: TextureRect
@@ -29,6 +34,9 @@ var _noir: ColorRect
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	RenderingServer.set_default_clear_color(Color.BLACK)
+	_sauvegarde = Sauvegarde.lire()
+	if not _sauvegarde.is_empty():
+		_choix.push_front(CONTINUER)
 	_construire_fond()
 	_construire_logo()
 	_construire_choix()
@@ -89,24 +97,48 @@ func _construire_logo() -> void:
 
 
 func _construire_choix() -> void:
-	_liste = ListeChoix.new(CHOIX, 40, 70.0, 520.0)
-	_liste.position = Vector2((1280 - 520) / 2.0, 540)
+	if _sauvegarde.is_empty():
+		_liste = ListeChoix.new(_choix, 40, 70.0, 520.0)
+		_liste.position = Vector2((1280 - 520) / 2.0, 540)
+	else:     # un choix de plus et une ligne d'information : liste plus serrée
+		_liste = ListeChoix.new(_choix, 36, 54.0, 520.0)
+		_liste.position = Vector2((1280 - 520) / 2.0, 486)
 	add_child(_liste)
 	_liste.choisi.connect(_valider)
+	_info = _petit_texte(652, Color("d8b878"))
+	_liste.selection_changee.connect(_maj_info)
+	_maj_info(0)
+
+
+func _maj_info(selection: int) -> void:
+	_info.text = ""
+	if _sauvegarde.is_empty():
+		return
+	match _choix[selection]:
+		CONTINUER:
+			var vies := int(_sauvegarde["vies"])
+			_info.text = "%s   ·   Clés : %d / 3   ·   %d cœur%s" % [
+				_sauvegarde.get("titre", ""), int(_sauvegarde.get("cles", 0)), vies, "s" if vies > 1 else ""]
+		NOUVELLE:
+			_info.text = "Attention : ta partie sauvegardée sera remplacée."
 
 
 func _construire_pied() -> void:
-	var aide := Label.new()
-	aide.text = "↑ ↓  choisir        Entrée  valider"
-	aide.add_theme_font_size_override("font_size", 20)
-	aide.add_theme_color_override("font_color", Color(PIERRE, 0.75))
-	aide.add_theme_color_override("font_outline_color", SOMBRE)
-	aide.add_theme_constant_override("outline_size", 5)
-	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	aide.size = Vector2(1280, 30)
-	aide.position = Vector2(0, 682)
-	aide.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(aide)
+	_petit_texte(682, Color(PIERRE, 0.75)).text = "↑ ↓  choisir        Entrée  valider"
+
+
+func _petit_texte(y: float, couleur: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", couleur)
+	l.add_theme_color_override("font_outline_color", SOMBRE)
+	l.add_theme_constant_override("outline_size", 5)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(1280, 30)
+	l.position = Vector2(0, y)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	return l
 
 
 # --- Animation ------------------------------------------------------------------------------
@@ -114,6 +146,7 @@ func _construire_pied() -> void:
 func _entree() -> void:
 	_logo.modulate.a = 0.0
 	_logo.scale = Vector2(0.94, 0.94)
+	_info.modulate.a = 0.0
 	for l in _liste.lignes():
 		l.modulate.a = 0.0
 	var t := create_tween()
@@ -123,6 +156,7 @@ func _entree() -> void:
 			.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	for i in _liste.lignes().size():
 		t.parallel().tween_property(_liste.lignes()[i], "modulate:a", 1.0, 0.6).set_delay(1.3 + i * 0.15)
+	t.parallel().tween_property(_info, "modulate:a", 1.0, 0.6).set_delay(1.6)
 	await t.finished
 	_liste.actif = true
 
@@ -139,15 +173,20 @@ func _process(delta: float) -> void:
 
 func _valider(selection: int) -> void:
 	create_tween().tween_property(_musique, "volume_db", -60.0, 1.0).set_ease(Tween.EASE_IN)
-	if selection == 0:
-		await get_tree().create_timer(0.1).timeout
-		GameState.reinitialiser()
-		Transition.aller_vers(SCENE_JEU, 0.8)
-	else:
-		var f := create_tween()
-		f.tween_property(_noir, "modulate:a", 1.0, 0.8)
-		await f.finished
-		get_tree().quit()
+	match _choix[selection]:
+		CONTINUER:
+			await get_tree().create_timer(0.1).timeout
+			if not GameState.continuer():
+				# fichier devenu illisible entre-temps : le menu se recharge sans « Continuer »
+				get_tree().reload_current_scene()
+		NOUVELLE:
+			await get_tree().create_timer(0.1).timeout
+			GameState.nouvelle_partie()
+		QUITTER:
+			var f := create_tween()
+			f.tween_property(_noir, "modulate:a", 1.0, 0.8)
+			await f.finished
+			get_tree().quit()
 
 
 # --- Sons ------------------------------------------------------------------------------------
