@@ -250,7 +250,7 @@ LIEUX = [
         fichier="reservoir", racine="Reservoir", nom_lieu="reservoir", titre="Le réservoir",
         couleur_fond="3B2A1E", teinte=(0.93, 0.96, 1.0), dialogue_arrivee="reservoir_arrivee",
         minijeu_scene="res://scenes/minijeux/minijeu_explosifs.tscn", minijeu_nom="explosifs",
-        dialogue_reussite="reservoir_reussi",
+        dialogue_reussite="reservoir_reussi", dialogue_regles="explosifs_regles",
         plan=dict(sol_de=sol_reservoir, graine=11),
         portes=[], pieges=[], cercles=[],
         decor=[
@@ -272,11 +272,10 @@ LIEUX = [
         fichier="armurerie", racine="Armurerie", nom_lieu="armurerie", titre="L'armurerie",
         couleur_fond="3A3F47", teinte=(0.9, 0.93, 1.0), dialogue_arrivee="armurerie_arrivee",
         minijeu_scene="res://scenes/minijeux/minijeu_armurerie.tscn", minijeu_nom="armurerie",
-        dialogue_reussite="armurerie_reussi",
+        dialogue_reussite="armurerie_reussi", dialogue_regles="armurerie_regles",
         plan=dict(sol_de=sol_armurerie, graine=13),
         portes=[], pieges=[], cercles=[],
         decor=[
-            equipe("BanniereRoyale", "decorations/banner_royal.png", (640, 2), dec=-128, ech=0.75),
             torche("Torche1", 192), torche("Torche2", 1088),
             equipe("Arbalete1", "armory/crossbow_turret.png", (420, 124), ech=0.8),
             equipe("Arbalete2", "armory/crossbow_turret.png", (860, 124), ech=0.8),
@@ -300,7 +299,7 @@ LIEUX = [
         fichier="laboratoire", racine="Laboratoire", nom_lieu="laboratoire", titre="Le laboratoire",
         couleur_fond="1F3B2F", teinte=(0.88, 1.0, 0.9), dialogue_arrivee="labo_arrivee",
         minijeu_scene="res://scenes/minijeux/minijeu_laboratoire.tscn", minijeu_nom="laboratoire",
-        dialogue_reussite="labo_reussi",
+        dialogue_reussite="labo_reussi", dialogue_regles="labo_regles",
         plan=dict(sol_de=sol_labo, graine=17),
         portes=[], pieges=[],
         cercles=[((640, 300), (0.45, 1.0, 0.5, 0.85))],
@@ -312,10 +311,10 @@ LIEUX = [
             equipe("Tonneau", "decorations/barrel_wood.png", (120, 632), obstacle=(52, 20)),
             equipe("Tonneau2", "decorations/barrel_wood.png", (190, 632), obstacle=(52, 20)),
             equipe("Caisse", "decorations/crate_wood.png", (1160, 632), obstacle=(52, 20)),
-            equipe("Fragment1", "relics/key_fragment_1.png", (604, 331), (CLE3, False), ech=0.3, dec=62),
-            equipe("Fragment2", "relics/key_fragment_2.png", (640, 331), (CLE3, False), ech=0.3, dec=68),
-            equipe("Fragment3", "relics/key_fragment_3.png", (676, 331), (CLE3, False), ech=0.3, dec=62),
-            equipe("CleReconstituee", "relics/key_complete.png", (640, 331), (CLE3, True), ech=0.35, dec=66),
+            equipe("Fragment1", "relics/key_fragment_1.png", (596, 392), (CLE3, False), ech=0.3, rot=0.5),
+            equipe("Fragment2", "relics/key_fragment_2.png", (642, 400), (CLE3, False), ech=0.3, rot=-0.3),
+            equipe("Fragment3", "relics/key_fragment_3.png", (686, 390), (CLE3, False), ech=0.3, rot=1.1),
+            equipe("CleReconstituee", "relics/key_complete.png", (640, 396), (CLE3, True), ech=0.35, rot=1.57),
         ],
         borne=dict(pos=(640, 330), drapeau=CLE3),
         sorties=retour_donjon("DepuisLaboratoire"),
@@ -532,14 +531,16 @@ class Scene:
             self.ext.append(f'[ext_resource type="{type_}" path="{chemin}" id="{self._ids[chemin]}"]')
         return self._ids[chemin]
 
-    def frames(self, chemin, w, h, n, fps):
+    def frames(self, chemin, w, h, n, fps, durees=None):
         if chemin not in self._frames:
             tex, k, ids = self.res("Texture2D", chemin), len(self._frames), []
             for i in range(n):
                 ids.append(f"Atlas_{k}_{i}")
                 self.sub.append(f'[sub_resource type="AtlasTexture" id="{ids[-1]}"]\n'
                                 f'atlas = ExtResource("{tex}")\nregion = Rect2({i * w}, 0, {w}, {h})\n')
-            cadres = ", ".join('{\n"duration": 1.0,\n"texture": SubResource("%s")\n}' % s for s in ids)
+            durees = durees or [1.0] * n
+            cadres = ", ".join('{\n"duration": %s,\n"texture": SubResource("%s")\n}' % (float(du), s)
+                               for du, s in zip(durees, ids))
             self._frames[chemin] = f"Frames_{k}"
             self.sub.append(f'[sub_resource type="SpriteFrames" id="Frames_{k}"]\n'
                             'animations = [{\n"frames": [' + cadres + '],\n"loop": true,\n'
@@ -592,7 +593,7 @@ def ecrire_scene(L, sol, murs, coords):
               f'couleur_fond = {couleur(L["couleur_fond"])}\ndialogue_arrivee = "{L["dialogue_arrivee"]}"\n')
     if L.get("minijeu_scene"):
         racine += (f'minijeu_scene = "{L["minijeu_scene"]}"\nminijeu_nom = "{L["minijeu_nom"]}"\n'
-                   f'dialogue_reussite = "{L["dialogue_reussite"]}"\n')
+                   f'dialogue_reussite = "{L["dialogue_reussite"]}"\ndialogue_regles = "{L["dialogue_regles"]}"\n')
     sc.noeuds.append(racine + f"couleur_hud = {couleur(CLAIR)}\n")
 
     # Carte : sol + murs (tuiles x2), portes et grilles dessinées
@@ -617,10 +618,12 @@ def ecrire_scene(L, sol, murs, coords):
                          f"position = Vector2({x}, {y})\nscale = Vector2(2, 2)\n"
                          f'texture = ExtResource("{sc.res("Texture2D", f"res://{CARTES}/objets/cercle_runes.png")}")\n')
     for i, (x, y) in enumerate(L["pieges"]):
-        fr = sc.frames(f"res://{CARTES}/objets/piege.png", 32, 32, 3, 2)
+        # rentrés 1,6 s · alerte 0,6 s · sortis 0,7 s (les pics blessent : scripts/piege.gd)
+        fr = sc.frames(f"res://{CARTES}/objets/piege.png", 32, 32, 3, 2, durees=[3.2, 1.2, 1.4])
         sc.noeuds.append(f'[node name="Piege{i + 1}" type="AnimatedSprite2D" parent="Carte"]\n'
                          f"position = Vector2({x:g}, {y:g})\nscale = Vector2(2, 2)\n"
-                         f'sprite_frames = SubResource("{fr}")\nautoplay = "default"\n')
+                         f'sprite_frames = SubResource("{fr}")\n'
+                         f'script = ExtResource("{sc.res("Script", "res://scripts/piege.gd")}")\n')
     for p in L["portes"]:
         sc.noeuds.append(f'[node name="{p["nom"]}" type="Sprite2D" parent="Carte"]\n'
                          f"position = Vector2({p['pos'][0]}, {p['pos'][1]})\nscale = Vector2(2, 2)\n"
@@ -640,10 +643,11 @@ def ecrire_scene(L, sol, murs, coords):
         b = L["borne"]
         sc.noeuds.append(f'[node name="Borne" parent="." instance=ExtResource("{sc.res("PackedScene", "res://scenes/borne.tscn")}")]\n'
                          f"position = Vector2({b['pos'][0]}, {b['pos'][1]})\n"
-                         f'libelle = "Défi"\ncouleur_texte = {couleur(CLAIR)}\nhauteur_texte = 130.0\n')
-        for nom, fichier, vis in (("Sprite", "pedestal_empty", False), ("SpriteActif", "pedestal_active", True)):
-            sprite_pied(sc, eq(nom, f"{SPR}/relics/{fichier}.png", (0, 0), (b["drapeau"], vis)), "Borne", (0, 0))
-        obstacles.append(((b["pos"][0] - 58, b["pos"][1] - 34), (116, 34)))
+                         f'libelle = "Stèle"\ncouleur_texte = {couleur(CLAIR)}\nhauteur_texte = 170.0\n')
+        for nom, fichier, vis in (("Sprite", "stele", False), ("SpriteActif", "stele_active", True)):
+            sprite_pied(sc, eq(nom, f"{CARTES}/objets/{fichier}.png", (0, 0), (b["drapeau"], vis), ech=2.0, net=True),
+                        "Borne", (0, 0))
+        obstacles.append(((b["pos"][0] - 30, b["pos"][1] - 22), (60, 22)))
 
     if "relique" in L:
         r = L["relique"]
@@ -745,8 +749,8 @@ def ecrire_apercus(L, sol, murs, coords, solides):
         objets = [o for o in L["decor"] if vis(o["drapeau"])]
         if "borne" in L:
             b = L["borne"]
-            fichier = "pedestal_active" if b["drapeau"] in poses else "pedestal_empty"
-            objets.append(eq("Socle", f"{SPR}/relics/{fichier}.png", b["pos"]))
+            fichier = "stele_active" if b["drapeau"] in poses else "stele"
+            objets.append(eq("Stele", f"{CARTES}/objets/{fichier}.png", b["pos"], ech=2.0, net=True))
         if "relique" in L:
             objets.append(eq("Relique", L["relique"]["sprite"], L["relique"]["pos"]))
         objets.append(eq("Mark", f"{SPR}/player/normalized/player_idle_front.png",

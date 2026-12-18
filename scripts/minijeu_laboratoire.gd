@@ -25,7 +25,7 @@ func _ready() -> void:
 	if nom_minijeu == "minijeu":
 		nom_minijeu = "laboratoire"
 	fragments_valides = 0
-	vies = vies_depart
+	vies = GameState.vies   # les cœurs de Mark, communs à toute l'aventure
 	actif = true
 	fin_en_cours = false
 
@@ -179,7 +179,8 @@ func _sur_clic_fragment(btn: Button, est_bon: bool) -> void:
 		if fragments_valides >= fragments_requis:
 			_finir(true)
 	else:
-		vies -= 1
+		GameState.perdre_vie()
+		vies = GameState.vies
 		btn.modulate = Color(0.9, 0.25, 0.25, 1.0)
 		_jouer_son("res://assets/audio/hurt.wav")
 		rect_flash.color = Color(0.9, 0.15, 0.15, 0.45)
@@ -188,12 +189,14 @@ func _sur_clic_fragment(btn: Button, est_bon: bool) -> void:
 		_secouer_ecran()
 		_mettre_a_jour_hud()
 		if vies <= 0:
-			_finir(false)
+			# Plus de cœur : GameState ramène au début de l'aventure.
+			actif = false
+			return
 
 
 func _mettre_a_jour_hud() -> void:
 	label_progression.text = "Clé : " + str(fragments_valides) + " / " + str(fragments_requis)
-	label_vies.text = "Vies : " + str(maxi(0, vies))
+	label_vies.text = "Cœurs : " + str(maxi(0, vies)) + " / " + str(GameState.VIES_MAX)
 
 
 func _secouer_ecran() -> void:

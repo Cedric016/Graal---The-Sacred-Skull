@@ -407,6 +407,7 @@ func _explosion() -> void:
 	actif = false
 	temps_restant = 0.0
 	_maj_meche()
+	GameState.perdre_vie()   # l'explosion coûte un cœur (à 0, l'aventure recommence)
 	_finir(false)
 
 
@@ -452,6 +453,10 @@ func _creer_hud() -> void:
 	couche.add_child(label_bombes)
 	label_coups = _label("", Vector2(440, 36), 17)
 	couche.add_child(label_coups)
+
+	var coeurs := CoeursHud.new()
+	coeurs.position = Vector2(560, 16)
+	couche.add_child(coeurs)
 
 	couche.add_child(_label("Mèche", Vector2(760, 8), 17))
 	meche_fond = ColorRect.new()

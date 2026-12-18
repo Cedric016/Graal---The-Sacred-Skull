@@ -646,6 +646,67 @@ def facade_donjon():
     return im
 
 
+def coeur():
+    """Cœur des points de vie : plein puis vide, en bande 32 x 16."""
+    forme = ["  ##   ##  ",
+             " #### #### ",
+             "###########",
+             "###########",
+             "###########",
+             " ######### ",
+             "  #######  ",
+             "   #####   ",
+             "    ###    ",
+             "     #     "]
+    bande = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    for i, (fond, clair) in enumerate((((214, 48, 58), (255, 140, 140)), ((52, 40, 46), (88, 72, 80)))):
+        im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        px = im.load()
+        pts = {(x + 2, y + 3) for y, ligne in enumerate(forme) for x, c in enumerate(ligne) if c == "#"}
+        for x, y in pts:
+            bord = any((x + dx, y + dy) not in pts for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            px[x, y] = (CONTOUR if bord else fond) + (255,)
+        for x, y in ((4, 5), (5, 5), (4, 6)):
+            px[x, y] = clair + (255,)
+        bande.alpha_composite(im, (i * 16, 0))
+    return bande
+
+
+def stele(active):
+    """Stèle gravée de runes (44 x 80). Active : runes dorées lumineuses (défi réussi)."""
+    im = Image.new("RGBA", (44, 80), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    if active:  # halo
+        for r, a in ((21, 40), (17, 60), (13, 80)):
+            d.ellipse((22 - r, 36 - r * 1.5, 22 + r, 36 + r * 1.5), fill=(255, 210, 90, a))
+    d.ellipse((4, 70, 40, 79), fill=(0, 0, 0, 90))                       # ombre
+    d.rectangle((4, 64, 39, 75), fill=CHAPERON_SOMBRE, outline=CONTOUR)  # socle
+    d.line((5, 65, 38, 65), fill=CHAPERON_CLAIR)
+    d.rectangle((9, 18, 34, 64), fill=CHAPERON, outline=CONTOUR)        # dalle
+    d.pieslice((9, 4, 34, 32), 180, 360, fill=CHAPERON, outline=CONTOUR)
+    d.line((10, 19, 33, 19), fill=CHAPERON)
+    for x in range(10, 15):                                              # volume : côté éclairé
+        d.line((x, 18 if x > 11 else 20, x, 63), fill=melange(CHAPERON_CLAIR, CHAPERON, (x - 10) / 5))
+    for x in range(29, 34):                                              # côté à l'ombre
+        d.line((x, 18, x, 63), fill=melange(CHAPERON, CHAPERON_SOMBRE, (x - 29) / 4))
+    rune = (255, 214, 96) if active else (62, 58, 56)
+    lueur = (255, 246, 190) if active else (88, 84, 80)
+    motifs = [((22, 10), (22, 16)), ((18, 13), (26, 13)),                # croix du sommet
+              ((16, 24), (16, 31)), ((16, 24), (20, 27)), ((20, 27), (16, 31)),
+              ((25, 24), (28, 31)), ((28, 24), (25, 31)),
+              ((15, 37), (28, 37)), ((17, 42), (17, 48)), ((17, 45), (21, 42)), ((17, 45), (21, 48)),
+              ((25, 42), (28, 48)), ((25, 48), (28, 42)), ((15, 54), (28, 54)), ((20, 57), (23, 57))]
+    for a, b in motifs:
+        d.line((a, b), fill=rune)
+    if active:
+        for a, b in motifs[:2]:
+            d.point(a, fill=lueur)
+    for _ in range(8):  # mousse
+        rng = random.Random(len(motifs) + _)
+        d.point((rng.randint(10, 33), rng.randint(56, 63)), fill=MOUSSE)
+    return im
+
+
 def cercle_runes():
     """Cercle de runes au sol (96 x 96), blanc : teinté dans Godot (vert, or…)."""
     im = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
@@ -709,7 +770,8 @@ def construire():
               "grille_laterale": grille_laterale(), "pilier": pilier(), "piege": piege(), "bombe": bombe(),
               "cercle_runes": cercle_runes(),
               "arbre_1": arbre(1), "arbre_2": arbre(5), "sapin": sapin(3), "buisson": buisson(2),
-              "rocher": rocher(4), "souche": souche(), "facade_donjon": facade_donjon()}
+              "rocher": rocher(4), "souche": souche(), "facade_donjon": facade_donjon(),
+              "coeur": coeur(), "stele": stele(False), "stele_active": stele(True)}
     for nom, im in objets.items():
         im.save(SORTIE / "objets" / f"{nom}.png")
     return coords, solides

@@ -18,6 +18,7 @@ var _donnees: Dictionary = {}
 var _lignes: Array = []
 var _index := 0
 var _effets: Dictionary = {}
+var _nom_dialogue := ""
 var _panneau: PanelContainer
 var _label_nom: Label
 var _label_texte: Label
@@ -50,6 +51,7 @@ func _jouer_donnees(nom: String, lignes: Array, effets: Dictionary) -> void:
 	_lignes = lignes
 	_effets = effets
 	_index = 0
+	_nom_dialogue = nom
 	_label_nom.text = nom
 	_label_nom.visible = nom != ""
 	_panneau.visible = true
@@ -58,7 +60,16 @@ func _jouer_donnees(nom: String, lignes: Array, effets: Dictionary) -> void:
 
 
 func _afficher_ligne() -> void:
-	var texte := str(_lignes[_index])
+	# Une ligne peut être un simple texte, ou {"nom": ..., "texte": ...}
+	# quand un autre personnage prend la parole au milieu du dialogue.
+	var ligne = _lignes[_index]
+	var texte := str(ligne)
+	var nom := _nom_dialogue
+	if ligne is Dictionary:
+		texte = str(ligne.get("texte", ""))
+		nom = str(ligne.get("nom", _nom_dialogue))
+	_label_nom.text = nom
+	_label_nom.visible = nom != ""
 	_label_texte.text = texte
 	_label_texte.visible_ratio = 0.0
 	if _tween:

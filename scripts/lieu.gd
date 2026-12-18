@@ -7,13 +7,14 @@ extends Node2D
 ##   - les murs autour de l'écran ;
 ##   - le placement du joueur sur le bon repère à l'arrivée ;
 ##   - le dialogue d'arrivée (joué une seule fois) ;
-##   - le lancement automatique du minijeu à la première arrivée ;
+##   - le lancement du minijeu quand Mark touche la stèle (après les règles) ;
+##   - l'affichage des cœurs (points de vie) ;
 ##   - une petite barre d'information (titre du lieu et objets).
 ##
 ## Repères attendus dans la scène (noeuds nommés) :
 ##   Joueur  : instance de joueur.tscn
 ##   Depart  : Marker2D, position par défaut du joueur
-##   Borne   : (facultatif) Interactif pour relancer le minijeu
+##   Borne   : (facultatif) stèle qui lance le minijeu quand on la touche
 
 @export var nom_lieu := "lieu"
 @export var titre := "Lieu"
@@ -21,6 +22,8 @@ extends Node2D
 @export var dialogue_arrivee := ""
 @export_file("*.tscn") var minijeu_scene := ""
 @export var minijeu_nom := ""
+## Dialogue qui explique les règles, joué quand Mark touche la stèle.
+@export var dialogue_regles := ""
 ## Dialogue joué au retour dans le lieu, une seule fois, quand le minijeu est réussi.
 @export var dialogue_reussite := ""
 @export var taille_ecran := Vector2(1280, 720)
@@ -50,20 +53,23 @@ func _sequence_arrivee() -> void:
 	if dialogue_arrivee != "" and not GameState.a_drapeau("vu_" + nom_lieu):
 		GameState.poser_drapeau("vu_" + nom_lieu)
 		await Dialogue.jouer(dialogue_arrivee)
-	if minijeu_scene != "" and not GameState.minijeu_tente(minijeu_nom):
-		lancer_minijeu()
-	elif dialogue_reussite != "" and GameState.minijeu_reussi(minijeu_nom) \
+	if dialogue_reussite != "" and GameState.minijeu_reussi(minijeu_nom) \
 			and not GameState.a_drapeau("vu_reussite_" + nom_lieu):
 		GameState.poser_drapeau("vu_reussite_" + nom_lieu)
 		await Dialogue.jouer(dialogue_reussite)
 
 
-## Lance le minijeu du lieu (appelée à l'arrivée ou par la borne).
+## Lance le minijeu du lieu (appelée quand Mark touche la stèle) :
+## explique d'abord les règles, puis démarre le défi.
 func lancer_minijeu() -> void:
-	if minijeu_scene == "" or Dialogue.actif or Transition.occupe:
+	if minijeu_scene == "" or Dialogue.actif or Transition.occupe or GameState.fin_de_partie:
 		return
 	if GameState.minijeu_reussi(minijeu_nom):
-		Dialogue.dire("", "Ce défi est déjà réussi.")
+		Dialogue.dire("", "Les runes de la stèle brillent : ce défi est déjà réussi.")
+		return
+	if dialogue_regles != "":
+		await Dialogue.jouer(dialogue_regles)
+	if Transition.occupe or GameState.fin_de_partie:
 		return
 	GameState.minijeu_en_cours = minijeu_nom
 	GameState.lieu_retour = scene_file_path
@@ -117,6 +123,11 @@ func _creer_hud() -> void:
 	_label_hud.add_theme_constant_override("outline_size", 6)
 	couche.add_child(_label_hud)
 	_maj_hud()
+
+	# Cœurs en haut à droite
+	var coeurs := CoeursHud.new()
+	coeurs.position = Vector2(1280 - 24 - GameState.VIES_MAX * 38, 12)
+	couche.add_child(coeurs)
 
 
 ## Les trois clés du donjon : une par minijeu réussi.

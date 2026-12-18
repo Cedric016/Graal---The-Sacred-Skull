@@ -9,6 +9,10 @@ extends CharacterBody2D
 
 ## Dernière direction regardée : front, back, left ou right.
 var direction := "front"
+## Temps d'invulnérabilité restant après une blessure (en secondes).
+var invulnerable := 0.0
+
+const SON_BLESSURE := "res://assets/audio/player/status/player_hurt.wav"
 
 
 func _ready() -> void:
@@ -19,8 +23,13 @@ func _ready() -> void:
 	zone.area_exited.connect(_on_zone_area_exited)
 
 
-func _physics_process(_delta: float) -> void:
-	if Dialogue.actif or Transition.occupe:
+func _physics_process(delta: float) -> void:
+	if invulnerable > 0.0:
+		invulnerable = maxf(0.0, invulnerable - delta)
+		$Sprite.modulate.a = 0.35 if int(invulnerable * 14.0) % 2 == 0 else 1.0
+		if invulnerable == 0.0:
+			$Sprite.modulate = Color.WHITE
+	if Dialogue.actif or Transition.occupe or GameState.fin_de_partie:
 		velocity = Vector2.ZERO
 	else:
 		velocity = Input.get_vector("gauche", "droite", "haut", "bas") * vitesse
@@ -38,6 +47,23 @@ func _animer() -> void:
 	else:
 		direction = "front" if velocity.y > 0 else "back"
 	sprite.play("walk_" + direction)
+
+
+## Mark est touché (piège…) : il perd un cœur, clignote et rougit un instant.
+func blesser() -> void:
+	if invulnerable > 0.0 or Transition.occupe or GameState.fin_de_partie:
+		return
+	invulnerable = 1.2
+	GameState.perdre_vie()
+	if ResourceLoader.exists(SON_BLESSURE):
+		var son := AudioStreamPlayer.new()
+		son.stream = load(SON_BLESSURE)
+		add_child(son)
+		son.play()
+		son.finished.connect(son.queue_free)
+	var t := create_tween()
+	$Sprite.self_modulate = Color(1, 0.35, 0.35)
+	t.tween_property($Sprite, "self_modulate", Color.WHITE, 0.4)
 
 
 func _unhandled_input(event: InputEvent) -> void:

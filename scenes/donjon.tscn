@@ -3,23 +3,24 @@
 [ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="TileSet" path="res://assets/images/cartes/tuiles.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/images/cartes/objets/piege.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/porte_ouverte.png" id="4"]
-[ext_resource type="Script" path="res://scripts/selon_drapeau.gd" id="5"]
-[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/porte_grille.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/grille_laterale.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/torch_lit.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/statue_knight.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/pilier.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_empty.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_active.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/key_complete.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/barrel_wood.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/crate_wood.png" id="15"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/amphora_intact.png" id="16"]
-[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="17"]
-[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="18"]
-[ext_resource type="SpriteFrames" path="res://assets/images/sprites/guardian/gardien_frames.tres" id="19"]
-[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="20"]
+[ext_resource type="Script" path="res://scripts/piege.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/porte_ouverte.png" id="5"]
+[ext_resource type="Script" path="res://scripts/selon_drapeau.gd" id="6"]
+[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/porte_grille.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/grille_laterale.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/torch_lit.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/statue_knight.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/pilier.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_empty.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_active.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/key_complete.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/barrel_wood.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/crate_wood.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/amphora_intact.png" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="19"]
+[ext_resource type="SpriteFrames" path="res://assets/images/sprites/guardian/gardien_frames.tres" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="21"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0_0"]
 atlas = ExtResource("3")
@@ -36,13 +37,13 @@ region = Rect2(64, 0, 32, 32)
 [sub_resource type="SpriteFrames" id="Frames_0"]
 animations = [{
 "frames": [{
-"duration": 1.0,
+"duration": 3.2,
 "texture": SubResource("Atlas_0_0")
 }, {
-"duration": 1.0,
+"duration": 1.2,
 "texture": SubResource("Atlas_0_1")
 }, {
-"duration": 1.0,
+"duration": 1.4,
 "texture": SubResource("Atlas_0_2")
 }],
 "loop": true,
@@ -51,19 +52,19 @@ animations = [{
 }]
 
 [sub_resource type="AtlasTexture" id="Atlas_1_0"]
-atlas = ExtResource("8")
+atlas = ExtResource("9")
 region = Rect2(0, 0, 63, 119)
 
 [sub_resource type="AtlasTexture" id="Atlas_1_1"]
-atlas = ExtResource("8")
+atlas = ExtResource("9")
 region = Rect2(63, 0, 63, 119)
 
 [sub_resource type="AtlasTexture" id="Atlas_1_2"]
-atlas = ExtResource("8")
+atlas = ExtResource("9")
 region = Rect2(126, 0, 63, 119)
 
 [sub_resource type="AtlasTexture" id="Atlas_1_3"]
-atlas = ExtResource("8")
+atlas = ExtResource("9")
 region = Rect2(189, 0, 63, 119)
 
 [sub_resource type="SpriteFrames" id="Frames_1"]
@@ -146,59 +147,59 @@ tile_set = ExtResource("2")
 position = Vector2(288, 416)
 scale = Vector2(2, 2)
 sprite_frames = SubResource("Frames_0")
-autoplay = "default"
+script = ExtResource("4")
 
 [node name="Piege2" type="AnimatedSprite2D" parent="Carte"]
 position = Vector2(992, 544)
 scale = Vector2(2, 2)
 sprite_frames = SubResource("Frames_0")
-autoplay = "default"
+script = ExtResource("4")
 
 [node name="Piege3" type="AnimatedSprite2D" parent="Carte"]
 position = Vector2(800, 224)
 scale = Vector2(2, 2)
 sprite_frames = SubResource("Frames_0")
-autoplay = "default"
+script = ExtResource("4")
 
 [node name="Piege4" type="AnimatedSprite2D" parent="Carte"]
 position = Vector2(480, 544)
 scale = Vector2(2, 2)
 sprite_frames = SubResource("Frames_0")
-autoplay = "default"
+script = ExtResource("4")
 
 [node name="ReliqueOuverte" type="Sprite2D" parent="Carte"]
 position = Vector2(576, 0)
 scale = Vector2(2, 2)
-texture = ExtResource("4")
+texture = ExtResource("5")
 centered = false
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = true
 
 [node name="ReliqueFermee" type="Sprite2D" parent="Carte"]
 position = Vector2(576, 0)
 scale = Vector2(2, 2)
-texture = ExtResource("6")
+texture = ExtResource("7")
 centered = false
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = false
 
 [node name="GrilleArmurerie" type="Sprite2D" parent="Carte"]
 position = Vector2(0, 448)
 scale = Vector2(2, 2)
-texture = ExtResource("7")
+texture = ExtResource("8")
 centered = false
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_explosifs_reussi"
 visible_si_pose = false
 
 [node name="GrilleLabo" type="Sprite2D" parent="Carte"]
 position = Vector2(1216, 320)
 scale = Vector2(2, 2)
-texture = ExtResource("7")
+texture = ExtResource("8")
 centered = false
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_armurerie_reussi"
 visible_si_pose = false
 
@@ -234,21 +235,21 @@ centered = false
 offset = Vector2(-31.5, -107)
 
 [node name="StatueGauche" type="Sprite2D" parent="Decor"]
-texture = ExtResource("9")
+texture = ExtResource("10")
 position = Vector2(520, 178)
 scale = Vector2(0.8, 0.8)
 centered = false
 offset = Vector2(-38, -145)
 
 [node name="StatueDroite" type="Sprite2D" parent="Decor"]
-texture = ExtResource("9")
+texture = ExtResource("10")
 position = Vector2(760, 178)
 scale = Vector2(0.8, 0.8)
 centered = false
 offset = Vector2(-38, -145)
 
 [node name="Pilier1" type="Sprite2D" parent="Decor"]
-texture = ExtResource("10")
+texture = ExtResource("11")
 position = Vector2(352, 300)
 scale = Vector2(2, 2)
 texture_filter = 1
@@ -256,7 +257,7 @@ centered = false
 offset = Vector2(-16, -72)
 
 [node name="Pilier2" type="Sprite2D" parent="Decor"]
-texture = ExtResource("10")
+texture = ExtResource("11")
 position = Vector2(928, 300)
 scale = Vector2(2, 2)
 texture_filter = 1
@@ -264,7 +265,7 @@ centered = false
 offset = Vector2(-16, -72)
 
 [node name="Pilier3" type="Sprite2D" parent="Decor"]
-texture = ExtResource("10")
+texture = ExtResource("11")
 position = Vector2(352, 560)
 scale = Vector2(2, 2)
 texture_filter = 1
@@ -272,7 +273,7 @@ centered = false
 offset = Vector2(-16, -72)
 
 [node name="Pilier4" type="Sprite2D" parent="Decor"]
-texture = ExtResource("10")
+texture = ExtResource("11")
 position = Vector2(928, 560)
 scale = Vector2(2, 2)
 texture_filter = 1
@@ -280,67 +281,67 @@ centered = false
 offset = Vector2(-16, -72)
 
 [node name="SocleVide" type="Sprite2D" parent="Decor"]
-texture = ExtResource("11")
+texture = ExtResource("12")
 position = Vector2(640, 400)
 centered = false
 offset = Vector2(-65, -120)
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = false
 
 [node name="SocleActif" type="Sprite2D" parent="Decor"]
-texture = ExtResource("12")
+texture = ExtResource("13")
 position = Vector2(640, 400)
 centered = false
 offset = Vector2(-68.5, -120)
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = true
 
 [node name="Cle1" type="Sprite2D" parent="Decor"]
-texture = ExtResource("13")
+texture = ExtResource("14")
 position = Vector2(604, 401)
 scale = Vector2(0.32, 0.32)
 centered = false
 offset = Vector2(-59.5, -311)
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_explosifs_reussi"
 visible_si_pose = true
 
 [node name="Cle2" type="Sprite2D" parent="Decor"]
-texture = ExtResource("13")
+texture = ExtResource("14")
 position = Vector2(640, 401)
 scale = Vector2(0.32, 0.32)
 centered = false
 offset = Vector2(-59.5, -329.75)
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_armurerie_reussi"
 visible_si_pose = true
 
 [node name="Cle3" type="Sprite2D" parent="Decor"]
-texture = ExtResource("13")
+texture = ExtResource("14")
 position = Vector2(676, 401)
 scale = Vector2(0.32, 0.32)
 centered = false
 offset = Vector2(-59.5, -311)
-script = ExtResource("5")
+script = ExtResource("6")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = true
 
 [node name="Tonneau" type="Sprite2D" parent="Decor"]
-texture = ExtResource("14")
+texture = ExtResource("15")
 position = Vector2(110, 632)
 centered = false
 offset = Vector2(-42, -92)
 
 [node name="Caisse" type="Sprite2D" parent="Decor"]
-texture = ExtResource("15")
+texture = ExtResource("16")
 position = Vector2(1170, 632)
 centered = false
 offset = Vector2(-38, -79)
 
 [node name="Amphore" type="Sprite2D" parent="Decor"]
-texture = ExtResource("16")
+texture = ExtResource("17")
 position = Vector2(1170, 200)
 centered = false
 offset = Vector2(-29, -79)
@@ -409,7 +410,7 @@ position = Vector2(640, 230)
 [node name="DepuisForet" type="Marker2D" parent="."]
 position = Vector2(640, 600)
 
-[node name="SortieReservoir" parent="." instance=ExtResource("17")]
+[node name="SortieReservoir" parent="." instance=ExtResource("18")]
 position = Vector2(24, 256)
 destination = "res://scenes/reservoir.tscn"
 point_arrivee = "Depart"
@@ -417,7 +418,7 @@ libelle = "Réservoir"
 taille = Vector2(48, 128)
 dessiner_zone = false
 
-[node name="SortieArmurerie" parent="." instance=ExtResource("17")]
+[node name="SortieArmurerie" parent="." instance=ExtResource("18")]
 position = Vector2(24, 512)
 destination = "res://scenes/armurerie.tscn"
 point_arrivee = "Depart"
@@ -427,7 +428,7 @@ dessiner_zone = false
 drapeau_requis = "minijeu_explosifs_reussi"
 message_bloque = "La grille de l'armurerie est verrouillée. Il faut la clé du réservoir."
 
-[node name="SortieLaboratoire" parent="." instance=ExtResource("17")]
+[node name="SortieLaboratoire" parent="." instance=ExtResource("18")]
 position = Vector2(1256, 384)
 destination = "res://scenes/laboratoire.tscn"
 point_arrivee = "Depart"
@@ -437,7 +438,7 @@ dessiner_zone = false
 drapeau_requis = "minijeu_armurerie_reussi"
 message_bloque = "La grille du laboratoire est verrouillée. Il faut d'abord réussir l'armurerie."
 
-[node name="SortieRelique" parent="." instance=ExtResource("17")]
+[node name="SortieRelique" parent="." instance=ExtResource("18")]
 position = Vector2(640, 150)
 destination = "res://scenes/relique.tscn"
 point_arrivee = "Depart"
@@ -447,7 +448,7 @@ dessiner_zone = false
 drapeau_requis = "minijeu_laboratoire_reussi"
 message_bloque = "La grille de la relique a trois serrures. Il te manque des clés."
 
-[node name="SortieForet" parent="." instance=ExtResource("17")]
+[node name="SortieForet" parent="." instance=ExtResource("18")]
 position = Vector2(640, 692)
 destination = "res://scenes/foret.tscn"
 point_arrivee = "DepuisDonjon"
@@ -455,7 +456,7 @@ libelle = "Forêt"
 taille = Vector2(128, 28)
 dessiner_zone = false
 
-[node name="Gardien" parent="." instance=ExtResource("18")]
+[node name="Gardien" parent="." instance=ExtResource("19")]
 position = Vector2(520, 600)
 nom_affiche = "Le gardien"
 dialogue_id = "gardien_accueil"
@@ -466,11 +467,11 @@ drapeau_apres = "vu_gardien"
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Gardien"]
 position = Vector2(0, -56)
-sprite_frames = ExtResource("19")
+sprite_frames = ExtResource("20")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="Joueur" parent="." instance=ExtResource("20")]
+[node name="Joueur" parent="." instance=ExtResource("21")]
 position = Vector2(640, 610)
 
 [node name="Etiquettes" type="Node2D" parent="."]

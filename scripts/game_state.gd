@@ -5,6 +5,12 @@ extends Node
 
 signal drapeau_pose(nom: String)
 signal objet_ajoute(nom: String)
+signal vies_changees(vies: int)
+
+## Points de vie de Mark pour toute l'aventure. À 0, la partie recommence.
+const VIES_MAX := 3
+## Scène où l'aventure (re)commence.
+const SCENE_DEPART := "res://scenes/foret.tscn"
 
 ## Drapeaux : petites informations vrai/faux (ex. "parle_rado").
 var drapeaux: Dictionary = {}
@@ -19,6 +25,10 @@ var point_arrivee := ""
 var lieu_retour := ""
 ## Nom du minijeu en cours (fixé par le lieu avant le lancement).
 var minijeu_en_cours := ""
+## Points de vie restants.
+var vies := VIES_MAX
+## Vrai entre la mort de Mark et le retour au début (les minijeux s'arrêtent).
+var fin_de_partie := false
 
 
 func _ready() -> void:
@@ -74,6 +84,26 @@ func drapeau_minijeu(nom: String) -> String:
 	return "minijeu_" + nom + "_reussi"
 
 
+# --- Points de vie -----------------------------------------------------------
+
+## Retire un point de vie. À 0, Mark s'effondre et l'aventure recommence.
+func perdre_vie(nombre: int = 1) -> void:
+	if fin_de_partie or vies <= 0:
+		return
+	vies = maxi(0, vies - nombre)
+	vies_changees.emit(vies)
+	if vies == 0:
+		_perdre_partie()
+
+
+func _perdre_partie() -> void:
+	fin_de_partie = true
+	await get_tree().create_timer(0.7).timeout
+	await Dialogue.jouer("partie_perdue")
+	reinitialiser()
+	Transition.aller_vers(SCENE_DEPART)
+
+
 # --- Divers -----------------------------------------------------------------
 
 func reinitialiser() -> void:
@@ -83,6 +113,9 @@ func reinitialiser() -> void:
 	point_arrivee = ""
 	lieu_retour = ""
 	minijeu_en_cours = ""
+	vies = VIES_MAX
+	fin_de_partie = false
+	vies_changees.emit(vies)
 
 
 ## Définit les touches par code : flèches, ZQSD/WASD (position physique des

@@ -15,8 +15,8 @@
 [ext_resource type="Texture2D" path="res://assets/images/sprites/relics/key_fragment_3.png" id="13"]
 [ext_resource type="Texture2D" path="res://assets/images/sprites/relics/key_complete.png" id="14"]
 [ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="15"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_empty.png" id="16"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_active.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/stele.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/images/cartes/objets/stele_active.png" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="18"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="19"]
 
@@ -75,7 +75,7 @@ size = Vector2(52, 20)
 size = Vector2(52, 20)
 
 [sub_resource type="RectangleShape2D" id="Forme_11"]
-size = Vector2(116, 34)
+size = Vector2(60, 22)
 
 [node name="Laboratoire" type="Node2D"]
 y_sort_enabled = true
@@ -87,6 +87,7 @@ dialogue_arrivee = "labo_arrivee"
 minijeu_scene = "res://scenes/minijeux/minijeu_laboratoire.tscn"
 minijeu_nom = "laboratoire"
 dialogue_reussite = "labo_reussi"
+dialogue_regles = "labo_regles"
 couleur_hud = Color(0.953, 0.937, 0.902, 1)
 
 [node name="Carte" type="Node2D" parent="."]
@@ -175,55 +176,61 @@ offset = Vector2(-38, -79)
 
 [node name="Fragment1" type="Sprite2D" parent="Decor"]
 texture = ExtResource("10")
-position = Vector2(604, 331)
+position = Vector2(596, 392)
+rotation = 0.5
 scale = Vector2(0.3, 0.3)
 centered = false
-offset = Vector2(-59.5, -319.667)
+offset = Vector2(-59.5, -58)
 script = ExtResource("11")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = false
 
 [node name="Fragment2" type="Sprite2D" parent="Decor"]
 texture = ExtResource("12")
-position = Vector2(640, 331)
+position = Vector2(642, 400)
+rotation = -0.3
 scale = Vector2(0.3, 0.3)
 centered = false
-offset = Vector2(-57.5, -334.667)
+offset = Vector2(-57.5, -55.5)
 script = ExtResource("11")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = false
 
 [node name="Fragment3" type="Sprite2D" parent="Decor"]
 texture = ExtResource("13")
-position = Vector2(676, 331)
+position = Vector2(686, 390)
+rotation = 1.1
 scale = Vector2(0.3, 0.3)
 centered = false
-offset = Vector2(-60, -308.667)
+offset = Vector2(-60, -51)
 script = ExtResource("11")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = false
 
 [node name="CleReconstituee" type="Sprite2D" parent="Decor"]
 texture = ExtResource("14")
-position = Vector2(640, 331)
+position = Vector2(640, 396)
+rotation = 1.57
 scale = Vector2(0.35, 0.35)
 centered = false
-offset = Vector2(-59.5, -299.571)
+offset = Vector2(-59.5, -55.5)
 script = ExtResource("11")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = true
 
 [node name="Borne" parent="." instance=ExtResource("15")]
 position = Vector2(640, 330)
-libelle = "Défi"
+libelle = "Stèle"
 couleur_texte = Color(0.953, 0.937, 0.902, 1)
-hauteur_texte = 130.0
+hauteur_texte = 170.0
 
 [node name="Sprite" type="Sprite2D" parent="Borne"]
 texture = ExtResource("16")
 position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture_filter = 1
 centered = false
-offset = Vector2(-65, -120)
+offset = Vector2(-22.5, -80)
 script = ExtResource("11")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = false
@@ -231,8 +238,10 @@ visible_si_pose = false
 [node name="SpriteActif" type="Sprite2D" parent="Borne"]
 texture = ExtResource("17")
 position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture_filter = 1
 centered = false
-offset = Vector2(-68.5, -120)
+offset = Vector2(-22.5, -80)
 script = ExtResource("11")
 drapeau = "minijeu_laboratoire_reussi"
 visible_si_pose = true
@@ -264,7 +273,7 @@ position = Vector2(1160, 622)
 shape = SubResource("Forme_10")
 
 [node name="Forme7" type="CollisionShape2D" parent="Obstacles"]
-position = Vector2(640, 313)
+position = Vector2(640, 319)
 shape = SubResource("Forme_11")
 
 [node name="Depart" type="Marker2D" parent="."]

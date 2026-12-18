@@ -110,7 +110,8 @@
     "nom": "Narrateur",
     "lignes": [
       "La pièce sent la poudre. Des barils d'explosifs sont reliés à une mèche qui crépite déjà !",
-      "Pousse les caisses sur chaque baril pour étouffer la mèche avant qu'elle n'arrive au bout."
+      "Pousse les caisses sur chaque baril pour étouffer la mèche avant qu'elle n'arrive au bout.",
+      "Une stèle se dresse au fond de la salle. Touche-la quand tu es prêt."
     ]
   },
   "reservoir_reussi": {
@@ -123,14 +124,14 @@
   "armurerie_arrivee": {
     "nom": "Narrateur",
     "lignes": [
-      "Des arbalètes rouillées pointent vers le plafond. Des pièces anciennes jonchent le sol.",
-      "Ramasse 10 pièces sans te faire toucher par les carreaux."
+      "Des arbalètes rouillées tapissent les murs. Le sol est hérissé de flèches brisées.",
+      "Une stèle se dresse au fond de la salle. Touche-la quand tu es prêt."
     ]
   },
   "armurerie_reussi": {
     "nom": "Narrateur",
     "lignes": [
-      "Les dix pièces s'emboîtent dans un coffre qui s'ouvre : la deuxième clé est à toi."
+      "Les arbalètes se taisent enfin. Un déclic : un coffre s'ouvre au pied de la stèle. La deuxième clé est à toi."
     ],
     "donne_objet": "Clé 2"
   },
@@ -138,7 +139,8 @@
     "nom": "Narrateur",
     "lignes": [
       "Une lueur verte baigne les fioles. Sur la table, une clé d'or est brisée en morceaux.",
-      "Retrouve les bons fragments parmi les faux. Attention : seuls ceux en or appartiennent à la clé."
+      "Retrouve les bons fragments parmi les faux. Attention : seuls ceux en or appartiennent à la clé.",
+      "Une stèle se dresse au fond de la salle. Touche-la quand tu es prêt."
     ]
   },
   "labo_reussi": {
@@ -193,10 +195,36 @@
     ],
     "pose_drapeau": "fin_jeu"
   },
+  "explosifs_regles": {
+    "nom": "La stèle",
+    "lignes": [
+      "Les runes de la stèle s'illuminent : « Couvre la poudre, ou la poudre te couvrira. »",
+      "Déplace-toi case par case avec les flèches ou ZQSD. Marche contre une caisse pour la pousser.",
+      "Pousse une caisse sur chaque baril de poudre. Trois salles à résoudre avant que la mèche n'arrive au bout.",
+      "R recommence la salle, Retour arrière annule ton dernier pas. Si la mèche arrive au bout, tu perds un cœur."
+    ]
+  },
+  "armurerie_regles": {
+    "nom": "La stèle",
+    "lignes": [
+      "Les runes de la stèle s'embrasent : « Qui tient quarante battements de cœur sous les flèches sera digne. »",
+      "Les arbalètes vont tirer des salves de flèches. Déplace-toi avec les flèches ou ZQSD pour les esquiver.",
+      "Avant chaque salve, des traits rouges montrent où les flèches vont passer : mets-toi à l'abri entre eux.",
+      "Tiens 40 secondes. Les salves seront de plus en plus rapides. Chaque flèche reçue te coûte un cœur."
+    ]
+  },
+  "labo_regles": {
+    "nom": "La stèle",
+    "lignes": [
+      "Sur la stèle est gravée une clé brisée en morceaux.",
+      "Clique sur les fragments d'or pour reconstituer la clé. Les faux fragments sont piégés : chaque erreur te coûte un cœur."
+    ]
+  },
   "partie_perdue": {
     "nom": "Narrateur",
     "lignes": [
-      "Mark s'effondre. Le donjon garde ses secrets... pour cette fois."
+      "Mark s'effondre. Le donjon garde ses secrets... pour cette fois.",
+      "Tout recommence à l'orée de la forêt."
     ]
   }
 }

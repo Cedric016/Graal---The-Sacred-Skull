@@ -17,7 +17,8 @@ var _termine := false
 
 
 func terminer(reussi: bool, score: int) -> void:
-	if _termine:
+	# Mark est mort pendant le minijeu : GameState ramène déjà au début de l'aventure.
+	if _termine or GameState.fin_de_partie:
 		return
 	_termine = true
 	var nom := GameState.minijeu_en_cours
