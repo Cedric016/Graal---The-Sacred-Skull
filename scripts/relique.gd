@@ -1,6 +1,8 @@
 extends Interactif
 ## La relique sacrée (le crâne couronné), dans la salle de la relique.
-## E : Mark prend le crâne, la malédiction se révèle, et le jeu se termine.
+## E : Mark prend le crâne, la malédiction se révèle, et le jeu se termine (crédits).
+
+const SCENE_CREDITS := "res://scenes/credits.tscn"
 
 @export var dialogue_fin := "fin_malediction"
 
@@ -14,10 +16,11 @@ func interagir() -> void:
 	await Dialogue.jouer(dialogue_fin)
 	GameState.poser_drapeau("fin_jeu")
 	GameState.terminer_partie()     # histoire finie : la sauvegarde est effacée
+	GameState.fin_de_partie = true  # Mark ne bouge plus, pas de menu pause (remis à zéro par les crédits)
 	_ecran_de_fin()
 
 
-## L'écran vire au violet (couleur de la salle, GDD) puis affiche la fin.
+## L'écran vire au violet (couleur de la salle, GDD) puis affiche la fin, avant les crédits.
 func _ecran_de_fin() -> void:
 	var couche := CanvasLayer.new()
 	couche.layer = 30
@@ -41,3 +44,6 @@ func _ecran_de_fin() -> void:
 	var tween := create_tween()
 	tween.tween_property(fond, "color:a", 0.94, 2.0)
 	tween.tween_property(texte, "modulate:a", 1.0, 1.5)
+	tween.tween_callback(Musique.arreter.bind(2.5))
+	tween.tween_interval(2.5)
+	tween.tween_callback(Transition.aller_vers.bind(SCENE_CREDITS, 0.6))
