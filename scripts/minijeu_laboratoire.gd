@@ -83,7 +83,8 @@ func _creer_fragments() -> void:
 	var hauteur_carte := 84.0
 	var espacement_x := 28.0
 	var espacement_y := 28.0
-	var grille_largeur := min(total, colonnes) * largeur_carte + max(0, min(total, colonnes) - 1) * espacement_x
+	var cols_visibles: int = mini(total, colonnes)
+	var grille_largeur: float = float(cols_visibles) * largeur_carte + float(maxi(0, cols_visibles - 1)) * espacement_x
 	var start_x := (taille_ecran.x - grille_largeur) * 0.5
 	var start_y := 290.0
 
