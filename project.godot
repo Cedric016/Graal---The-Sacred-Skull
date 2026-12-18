@@ -11,7 +11,11 @@ config_version=5
 [application]
 
 config/name="Projet Exploration"
+<<<<<<< HEAD
 run/main_scene="res://scenes/donjon.tscn"
+=======
+run/main_scene="res://scenes/carte.tscn"
+>>>>>>> c3047e0744116b7f9482ca22d7b5aba2330908fb
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
