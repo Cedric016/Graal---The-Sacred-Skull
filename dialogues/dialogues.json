@@ -1,72 +1,202 @@
 {
-  "carte_intro": {
+  "entree_arrivee": {
     "nom": "Narrateur",
     "lignes": [
-      "Bienvenue ! Trois lieux t'attendent : le marché, la rivière et la colline.",
-      "Déplace-toi avec les flèches ou ZQSD. Appuie sur E pour parler ou agir.",
-      "Commence par le marché."
+      "Au bout du village se dresse un vieux donjon que plus personne n'ose approcher.",
+      {"nom": "Mark", "texte": "On raconte qu'une relique dort là-dessous. Une relique qui exauce les vœux..."},
+      "Déplace-toi avec les flèches ou ZQSD. Approche-toi de quelqu'un et appuie sur E pour lui parler."
     ]
   },
-  "marche_arrivee": {
-    "nom": "Narrateur",
+  "entree_bloque": {
+    "nom": "Mark",
     "lignes": [
-      "Le marché est en pleine effervescence.",
-      "Rado semble avoir besoin d'aide pour trier sa marchandise."
+      "Avant d'entrer, je devrais écouter ce que l'informateur a à dire."
     ]
   },
-  "marche_rado": {
-    "nom": "Rado",
+  "informateur": {
+    "nom": "L'informateur",
+    "portrait": "informateur",
     "lignes": [
-      "Bonjour ! Mes paniers sont tous mélangés.",
-      "Va voir la borne « Défi » : trie les fruits mûrs à gauche, les abîmés à droite."
-    ]
-  },
-  "marche_rado_apres": {
-    "nom": "Rado",
-    "lignes": [
-      "Merci, tu m'as sauvé la matinée !",
-      "Prends cette clé de bois. Elle ouvrira le chemin de la rivière."
+      "Tu cherches la relique, n'est-ce pas ? Je le vois dans tes yeux.",
+      "Elle repose derrière une porte scellée par trois serrures.",
+      "Les trois clés sont cachées dans le réservoir, l'armurerie et le laboratoire.",
+      {"nom": "Mark", "texte": "Et qu'est-ce qui m'attend là-dedans ?"},
+      "Des pièges. Des épreuves. Et peut-être pire encore... Bonne chance, explorateur."
     ],
-    "donne_objet": "Clé de bois"
+    "pose_drapeau": "parle_informateur"
   },
-  "riviere_arrivee": {
+  "informateur_apres": {
+    "nom": "L'informateur",
+    "portrait": "informateur",
+    "lignes": [
+      "La porte du donjon est ouverte. Mais souviens-toi : tout vœu a un prix."
+    ]
+  },
+  "intro": {
     "nom": "Narrateur",
     "lignes": [
-      "L'eau coule doucement. Soa pêche sur la berge."
+      "Te voici dans le donjon. L'air est froid, les murs suintent.",
+      "Trouve les trois clés pour ouvrir la porte de la relique, tout au fond.",
+      "Tu as 3 vies pour toute l'aventure. Les dalles qui clignotent annoncent des pics : écarte-toi !"
     ]
   },
-  "riviere_soa": {
-    "nom": "Soa",
+  "gardien_accueil": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
     "lignes": [
-      "Les poissons ne mordent plus. Peux-tu m'aider à trier mes prises ?"
-    ]
-  },
-  "riviere_soa_apres": {
-    "nom": "Soa",
-    "lignes": [
-      "Bravo ! Voici une plume de héron, un porte-bonheur.",
-      "Tojo t'attend en haut de la colline."
+      "Halte, voyageur. Je garde ce donjon depuis plus longtemps que je ne m'en souviens.",
+      "La pièce secrète, à gauche, est ouverte. C'est là que tout commence.",
+      "Les clés ouvriront les autres portes, une à une. Méfie-toi des pics sur le chemin."
     ],
-    "donne_objet": "Plume de héron"
+    "pose_drapeau": "vu_gardien"
   },
-  "colline_arrivee": {
+  "gardien_conseil": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
+    "lignes": [
+      "La pièce secrète t'attend, à gauche. Ne traîne pas sur les dalles qui clignotent."
+    ]
+  },
+  "gardien_cle1": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
+    "lignes": [
+      "La première clé... Elle ouvre l'armurerie, au centre de la salle.",
+      "Là-bas, les arbalètes tirent sans prévenir. Garde les yeux ouverts."
+    ]
+  },
+  "gardien_cle2": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
+    "lignes": [
+      "Deux clés. Le laboratoire, à droite, s'ouvrira pour toi.",
+      "On dit que la dernière clé y a été brisée. À toi d'en retrouver les morceaux."
+    ]
+  },
+  "gardien_trois_cles": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
+    "lignes": [
+      "Les trois clés... Peu sont arrivés jusqu'ici.",
+      "La porte de la relique est au fond. Je te retrouverai là-bas."
+    ]
+  },
+  "gardien_malediction": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
+    "lignes": [
+      "Je t'avais prévenu. Va-t'en, maintenant, tant que tu le peux encore."
+    ]
+  },
+  "armurerie_fermee": {
+    "nom": "Mark",
+    "lignes": [
+      "Fermé. Il me faut la première clé, celle de la pièce secrète."
+    ]
+  },
+  "labo_fermee": {
+    "nom": "Mark",
+    "lignes": [
+      "Fermé. Il me faut la clé de l'armurerie."
+    ]
+  },
+  "relique_fermee": {
     "nom": "Narrateur",
     "lignes": [
-      "Le vent souffle fort au sommet. Tojo regarde l'horizon."
+      "Une immense porte gravée de trois serrures. Il faut les trois clés pour l'ouvrir."
     ]
   },
-  "colline_tojo": {
-    "nom": "Tojo",
+  "reservoir_arrivee": {
+    "nom": "Narrateur",
     "lignes": [
-      "Tu as fait un long chemin. Un dernier défi, et l'histoire est complète."
+      "La pièce sent la poudre. Des réservoirs d'explosifs sont reliés à une mèche qui crépite déjà !",
+      "Couvre chaque réservoir avec une boîte avant la fin du compte à rebours."
     ]
   },
-  "colline_tojo_apres": {
-    "nom": "Tojo",
+  "reservoir_reussi": {
+    "nom": "Narrateur",
     "lignes": [
-      "Tu as réuni tous les indices.",
-      "Voici la fin de cet exemple. À vous d'écrire la vraie histoire !"
+      "Les mèches s'éteignent sous les boîtes. Au fond d'un réservoir, quelque chose brille : la première clé !"
+    ],
+    "donne_objet": "Clé 1"
+  },
+  "armurerie_arrivee": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Des arbalètes rouillées pointent vers le plafond. Des pièces anciennes jonchent le sol.",
+      "Ramasse 10 pièces sans te faire toucher par les carreaux."
+    ]
+  },
+  "armurerie_reussi": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Les dix pièces s'emboîtent dans un coffre qui s'ouvre : la deuxième clé est à toi."
+    ],
+    "donne_objet": "Clé 2"
+  },
+  "labo_arrivee": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Une lueur verte baigne les fioles. Sur la table, une clé d'or est brisée en morceaux.",
+      "Retrouve les bons fragments parmi les faux. Attention : seuls ceux en or appartiennent à la clé."
+    ]
+  },
+  "labo_reussi": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Les fragments fusionnent dans un éclair vert. La troisième clé est complète !"
+    ],
+    "donne_objet": "Clé 3"
+  },
+  "relique_arrivee": {
+    "nom": "Narrateur",
+    "lignes": [
+      "La porte s'ouvre dans un grondement. Au centre de la salle, sur un piédestal, repose un crâne d'or et d'ivoire.",
+      {"nom": "Mark", "texte": "La relique... Elle est enfin à moi."}
+    ]
+  },
+  "gardien_relique": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
+    "lignes": [
+      "Réfléchis bien avant de la toucher, explorateur."
+    ]
+  },
+  "relique_porte": {
+    "nom": "Le gardien",
+    "portrait": "gardien",
+    "lignes": [
+      "Ce crâne n'exauce pas les vœux. Il les dévore.",
+      {"nom": "Mark", "texte": "J'ai fait tout ce chemin. Je le prends."}
+    ],
+    "donne_objet": "Crâne"
+  },
+  "relique_malediction": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Les yeux du crâne s'allument. Un rire grave fait trembler les murs.",
+      "La salle se teinte de violet. Une porte s'ouvre au fond : la sortie."
+    ]
+  },
+  "relique_sortie_fermee": {
+    "nom": "Mark",
+    "lignes": [
+      "Je ne suis pas venu jusqu'ici pour repartir les mains vides."
+    ]
+  },
+  "fin_malediction": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Mark sort du donjon, la relique serrée contre lui.",
+      "Mais à chaque pas, le crâne murmure un peu plus fort, et ses mains deviennent froides.",
+      "Le vœu qu'il voulait faire, il ne s'en souvient plus. La malédiction ne fait que commencer..."
     ],
     "pose_drapeau": "fin_jeu"
+  },
+  "partie_perdue": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Mark s'effondre. Le donjon garde ses secrets... pour cette fois."
+    ]
   }
 }
