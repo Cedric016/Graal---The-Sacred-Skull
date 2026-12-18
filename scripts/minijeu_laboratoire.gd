@@ -201,214 +201,49 @@ func _saisir(pos: Vector2) -> void:
 func _lacher() -> void:
 	if tenue == null:
 		return
-	var p: Dictionary = tenue
-	tenue = null
-	var s: Sprite2D = p["sprite"]
-	create_tween().tween_property(s, "scale", Vector2.ONE, 0.08)
-	_maj_ombre(p, 4.0)
-	if p["vraie"]:
-		var bon_sens := is_zero_approx(fposmod(s.rotation_degrees, 360.0)) \
-				or is_equal_approx(fposmod(s.rotation_degrees, 360.0), 360.0)
-		if s.position.distance_to(p["cible"]) < TOLERANCE:
-			if bon_sens:
-				_emboiter(p)
-			else:
-				_refuser(s)
-	elif _sur_la_cle(s.position):
-		_piege(p)
+	btn.disabled = true
+	btn.scale = Vector2.ONE
+
+	if est_bon:
+		var idx: int = fragments_valides
+		fragments_valides += 1
+		btn.modulate = Color(0.35, 0.85, 0.45, 1.0)
+		_jouer_son("res://assets/audio/pickup.wav")
+
+		if idx < slots_cle.size() and not slots_deja_animes[idx]:
+			slots_deja_animes[idx] = true
+			slots_cle[idx].pivot_offset = slots_cle[idx].size * 0.5
+			slots_cle[idx].color = Color(0.95, 0.78, 0.18, 1.0)
+			var t_slot := create_tween()
+			t_slot.tween_property(slots_cle[idx], "scale", Vector2(1.18, 1.18), 0.08)
+			t_slot.tween_property(slots_cle[idx], "scale", Vector2.ONE, 0.12)
+
+		_mettre_a_jour_hud()
+		if fragments_valides >= fragments_requis:
+			_finir(true)
+	else:
+		GameState.perdre_vie()
+		vies = GameState.vies
+		btn.modulate = Color(0.9, 0.25, 0.25, 1.0)
+		_jouer_son("res://assets/audio/hurt.wav")
+		rect_flash.color = Color(0.9, 0.15, 0.15, 0.45)
+		var t_flash := create_tween()
+		t_flash.tween_property(rect_flash, "color:a", 0.0, 0.28)
+		_secouer_ecran()
+		_mettre_a_jour_hud()
+		if vies <= 0:
+			# Plus de cœur : GameState ramène au début de l'aventure.
+			actif = false
+			return
 
 
-func _tourner(p: Dictionary, angle: float) -> void:
-	if p["posee"]:
-		return
-	var s: Sprite2D = p["sprite"]
-	var cible := snappedf(s.rotation_degrees + angle, 90.0)
-	_jouer(son_saisie, -16.0, 1.4)
-	var t := create_tween()
-	t.tween_property(s, "rotation_degrees", cible, 0.12).set_trans(Tween.TRANS_BACK)
-	t.tween_callback(func():
-		s.rotation_degrees = fposmod(cible, 360.0)
-		_maj_ombre(p, 12.0 if tenue == p else 4.0))
+func _mettre_a_jour_hud() -> void:
+	label_progression.text = "Clé : " + str(fragments_valides) + " / " + str(fragments_requis)
+	label_vies.text = "Cœurs : " + str(maxi(0, vies)) + " / " + str(GameState.VIES_MAX)
 
 
-func _sur_la_cle(pos: Vector2) -> bool:
-	var r := Rect2(CENTRE_CLE - silhouette.texture.get_size() / 2.0, silhouette.texture.get_size())
-	return r.grow(10).has_point(pos)
-
-
-# --- Résultats d'un placement ------------------------------------------------------------
-
-func _emboiter(p: Dictionary) -> void:
-	p["posee"] = true
-	posees += 1
-	var s: Sprite2D = p["sprite"]
-	(p["ombre"] as Sprite2D).visible = false
-	plateau.move_child(s, silhouette.get_index() + 1)       # sous les pièces encore libres
-	var t := create_tween()
-	t.tween_property(s, "position", p["cible"], 0.09).set_trans(Tween.TRANS_QUAD)
-	t.tween_property(s, "scale", Vector2(1.06, 1.06), 0.05)
-	t.tween_property(s, "scale", Vector2.ONE, 0.1)
-	s.modulate = Color(1.7, 1.5, 1.0)
-	create_tween().tween_property(s, "modulate", Color.WHITE, 0.5)
-	_jouer(son_declic, -4.0, randf_range(0.95, 1.1))
-	_etincelles(p["cible"])
-	_maj_hud()
-	if posees >= total:
-		_victoire()
-
-
-func _refuser(s: Sprite2D) -> void:
-	# « Pas dans ce sens » : la pièce frétille sur place
-	var base := s.rotation_degrees
-	var t := create_tween()
-	for a in [6.0, -6.0, 4.0, 0.0]:
-		t.tween_property(s, "rotation_degrees", base + a, 0.05)
-	if not aide_rotation_vue:
-		aide_rotation_vue = true
-		_conseil("C'est le bon endroit, mais pas le bon sens : tourne-la (clic droit ou molette).")
-
-
-func _piege(p: Dictionary) -> void:
-	var s: Sprite2D = p["sprite"]
-	GameState.perdre_vie()
-	_jouer(son_zap, -2.0)
-	_jouer_fichier(SON_BLESSURE, -4.0)
-	flash.color = Color(0.9, 0.15, 0.1, 0.4)
-	create_tween().tween_property(flash, "color:a", 0.0, 0.35)
-	s.modulate = Color(1.8, 0.6, 0.4)
-	var t := create_tween()
-	t.tween_property(s, "modulate", Color.WHITE, 0.4)
-	t.parallel().tween_property(s, "position", p["depart"], 0.4).set_trans(Tween.TRANS_BACK)
-	_secousse()
-	if not aide_faux_vue:
-		aide_faux_vue = true
-		_conseil("Ce fragment est en fer rouillé : il n'appartient pas à la clé, et il est piégé !")
-	if GameState.vies <= 0:
-		actif = false   # GameState ramène au début de l'aventure
-
-
-func _victoire() -> void:
-	actif = false
-	await get_tree().create_timer(0.45).timeout
-	var infos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DOSSIER + "pieces.json"))
-	var taille := Vector2(infos["taille"][0], infos["taille"][1])
-	var decalage := Vector2(infos["decalage_halo"][0], infos["decalage_halo"][1])
-	# La clé se ressoude : les jointures disparaissent sous une lueur dorée
-	var cle := Sprite2D.new()
-	cle.texture = load(DOSSIER + "cle_lumineuse.png")
-	cle.centered = false
-	cle.position = CENTRE_CLE - taille / 2.0 - decalage
-	cle.modulate.a = 0.0
-	plateau.add_child(cle)
-	plateau.move_child(cle, silhouette.get_index() + 1 + total)
-	var t := create_tween()
-	t.tween_property(cle, "modulate:a", 1.0, 0.6)
-	for p in pieces:
-		if p["vraie"]:
-			t.parallel().tween_property(p["sprite"], "modulate:a", 0.0, 0.6)
-	_jouer_fichier(SON_VICTOIRE, 0.0)
-	flash.color = Color(1, 0.85, 0.4, 0.35)
-	create_tween().tween_property(flash, "color:a", 0.0, 0.8)
-	for i in 6:
-		_etincelles(CENTRE_CLE + Vector2(randf_range(-200, 200), randf_range(-70, 70)))
-	await _conseil("La clé est reconstituée !", 1.8, Color("ffd76a"))
-	terminer(true, 600 + GameState.vies * 100)
-
-
-# --- Effets --------------------------------------------------------------------------------
-
-func _etincelles(pos: Vector2) -> void:
-	var p := CPUParticles2D.new()
-	p.position = pos
-	p.amount = 14
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.lifetime = 0.6
-	p.spread = 180.0
-	p.initial_velocity_min = 40.0
-	p.initial_velocity_max = 140.0
-	p.gravity = Vector2(0, 120)
-	p.scale_amount_min = 2.0
-	p.scale_amount_max = 4.0
-	p.color = Color(1, 0.86, 0.4)
-	p.z_index = 40
-	plateau.add_child(p)
-	p.emitting = true
-	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
-
-
-func _secousse() -> void:
-	var t := create_tween()
-	for i in 5:
-		var f := 8.0 * (1.0 - i / 5.0)
-		t.tween_property(plateau, "position", Vector2(randf_range(-f, f), randf_range(-f, f)), 0.035)
-	t.tween_property(plateau, "position", Vector2.ZERO, 0.04)
-
-
-# --- Interface ------------------------------------------------------------------------------
-
-func _creer_hud() -> void:
-	var couche := CanvasLayer.new()
-	couche.layer = 10
-	add_child(couche)
-	var bandeau := ColorRect.new()
-	bandeau.color = Color(0.05, 0.03, 0.02, 0.78)
-	bandeau.size = Vector2(1280, 58)
-	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	couche.add_child(bandeau)
-	var titre := _label("Le laboratoire : reconstitue la clé brisée", Vector2(24, 4), 24)
-	titre.theme_type_variation = &"Titre"
-	couche.add_child(titre)
-	label_progression = _label("", Vector2(24, 30), 20)
-	couche.add_child(label_progression)
-
-	var coeurs := CoeursHud.new()
-	coeurs.position = Vector2(1280 - 24 - GameState.VIES_MAX * 38, 12)
-	couche.add_child(coeurs)
-
-	var aide := _label("Clic gauche : saisir et déplacer    Clic droit / molette : tourner    Seuls les fragments en or appartiennent à la clé",
-			Vector2(0, 690), 18)
-	aide.size = Vector2(1280, 26)
-	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	aide.modulate = Color(1, 1, 1, 0.8)
-	couche.add_child(aide)
-
-	label_conseil = _label("", Vector2(0, 104), 26)
-	label_conseil.size = Vector2(1280, 40)
-	label_conseil.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label_conseil.theme_type_variation = &"Titre"
-	label_conseil.visible = false
-	couche.add_child(label_conseil)
-
-	flash = ColorRect.new()
-	flash.color = Color(1, 1, 1, 0)
-	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	couche.add_child(flash)
-	_maj_hud()
-
-
-func _label(texte: String, pos: Vector2, taille: int) -> Label:
-	var l := Label.new()
-	l.text = texte
-	l.position = pos
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", taille)
-	l.add_theme_color_override("font_color", Color("f3efe6"))
-	l.add_theme_color_override("font_outline_color", Color("14161f"))
-	l.add_theme_constant_override("outline_size", 6)
-	return l
-
-
-func _maj_hud() -> void:
-	label_progression.text = "Morceaux en place : %d / %d" % [posees, total]
-
-
-func _conseil(texte: String, duree := 2.6, couleur := Color("f3efe6")) -> void:
-	label_conseil.text = texte
-	label_conseil.add_theme_color_override("font_color", couleur)
-	label_conseil.visible = true
-	label_conseil.modulate.a = 1.0
+func _secouer_ecran() -> void:
+	var pos_init := racine_ui.position
 	var t := create_tween()
 	t.tween_interval(duree)
 	t.tween_property(label_conseil, "modulate:a", 0.0, 0.4)
