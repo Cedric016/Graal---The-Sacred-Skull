@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dljlkuaxl2x1n"
-path="res://.godot/imported/stone_door.png-65a8f276e2a5eaf71d30d90e81ad5902.ctex"
+uid="uid://cqd4wwcenradj"
+path="res://.godot/imported/bombe.png-3c0e54ec6ccad37f1a077e44e7cea182.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/sprites/doors/stone_door.png"
-dest_files=["res://.godot/imported/stone_door.png-65a8f276e2a5eaf71d30d90e81ad5902.ctex"]
+source_file="res://assets/images/cartes/objets/bombe.png"
+dest_files=["res://.godot/imported/bombe.png-3c0e54ec6ccad37f1a077e44e7cea182.ctex"]
 
 [params]
 

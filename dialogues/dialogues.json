@@ -109,8 +109,8 @@
   "reservoir_arrivee": {
     "nom": "Narrateur",
     "lignes": [
-      "La pièce sent la poudre. Des réservoirs d'explosifs sont reliés à une mèche qui crépite déjà !",
-      "Couvre chaque réservoir avec une boîte avant la fin du compte à rebours."
+      "La pièce sent la poudre. Des barils d'explosifs sont reliés à une mèche qui crépite déjà !",
+      "Pousse les caisses sur chaque baril pour étouffer la mèche avant qu'elle n'arrive au bout."
     ]
   },
   "reservoir_reussi": {

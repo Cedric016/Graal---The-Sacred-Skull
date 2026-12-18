@@ -432,6 +432,29 @@ def piege():
     return bande
 
 
+def bombe():
+    """Baril de poudre avec sa mèche qui crépite : 2 images en bande 64 x 32 (minijeu du réservoir)."""
+    bande = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    for i in range(2):
+        im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.ellipse((5, 25, 27, 31), fill=(0, 0, 0, 90))                     # ombre
+        d.ellipse((6, 9, 26, 29), fill=(38, 38, 44), outline=CONTOUR)      # corps
+        d.ellipse((10, 12, 16, 17), fill=(92, 92, 104))                    # reflet
+        d.point((11, 13), fill=(150, 150, 164))
+        d.rectangle((13, 6, 19, 10), fill=FER, outline=CONTOUR)            # goulot
+        d.line((16, 6, 18, 3), fill=BOIS_CLAIR)                            # mèche
+        d.line((18, 3, 21, 2), fill=BOIS_CLAIR)
+        etincelle = ((255, 214, 90), (255, 140, 40)) if i == 0 else ((255, 140, 40), (255, 240, 170))
+        d.point((22, 1), fill=etincelle[0])
+        for dx, dy in ((-1, 0), (1, 0), (0, 1), (0, -1)) if i == 0 else ((-1, -1), (1, 1), (1, -1), (-1, 1)):
+            d.point((22 + dx, 1 + dy), fill=etincelle[1])
+        d.rectangle((9, 18, 23, 21), fill=(150, 36, 30))                   # bande rouge « danger »
+        d.line((9, 18, 23, 18), fill=(190, 60, 46))
+        bande.alpha_composite(im, (i * 32, 0))
+    return bande
+
+
 def cercle_runes():
     """Cercle de runes au sol (96 x 96), blanc : teinté dans Godot (vert, or…)."""
     im = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
@@ -492,7 +515,7 @@ def construire():
     (SORTIE / "objets").mkdir(parents=True, exist_ok=True)
     atlas.save(SORTIE / "tuiles.png")
     objets = {"porte_ouverte": porte("ouverte"), "porte_bois": porte("bois"), "porte_grille": porte("grille"),
-              "grille_laterale": grille_laterale(), "pilier": pilier(), "piege": piege(),
+              "grille_laterale": grille_laterale(), "pilier": pilier(), "piege": piege(), "bombe": bombe(),
               "cercle_runes": cercle_runes()}
     for nom, im in objets.items():
         im.save(SORTIE / "objets" / f"{nom}.png")
