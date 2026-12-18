@@ -16,3 +16,5 @@ Main menu music : générer par IA
 music minigame : elevenlabs.io
 music dungeon : freesound.org 
 ending music : pixabay.com / Fairy Tales , Fairies
+
+tous les sons du jeu : freesound.org
