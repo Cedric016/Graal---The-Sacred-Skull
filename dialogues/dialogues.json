@@ -14,7 +14,7 @@
     ]
   },
   "informateur": {
-    "nom": "L'informateur",
+    "nom": "L'homme mystérieux",
     "portrait": "informateur",
     "lignes": [
       "Tu cherches la relique, n'est-ce pas ? Je le vois dans tes yeux.",
@@ -26,7 +26,7 @@
     "pose_drapeau": "parle_informateur"
   },
   "informateur_apres": {
-    "nom": "L'informateur",
+    "nom": "L'homme mystérieux",
     "portrait": "informateur",
     "lignes": [
       "La porte du donjon est ouverte. Mais souviens-toi : tout vœu a un prix."

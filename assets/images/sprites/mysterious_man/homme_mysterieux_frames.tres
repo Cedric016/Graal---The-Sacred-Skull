@@ -1,0 +1,175 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/images/sprites/mysterious_man/normalized/idle.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/mysterious_man/normalized/parle.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/mysterious_man/normalized/idle_left.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/mysterious_man/normalized/idle_right.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/mysterious_man/normalized/walk_down.png" id="5"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_1"]
+atlas = ExtResource("1")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_2"]
+atlas = ExtResource("1")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_3"]
+atlas = ExtResource("1")
+region = Rect2(288, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="parle_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="parle_1"]
+atlas = ExtResource("2")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="parle_2"]
+atlas = ExtResource("2")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="parle_3"]
+atlas = ExtResource("2")
+region = Rect2(288, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_left_0"]
+atlas = ExtResource("3")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_left_1"]
+atlas = ExtResource("3")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_left_2"]
+atlas = ExtResource("3")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_left_3"]
+atlas = ExtResource("3")
+region = Rect2(288, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_right_0"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_right_1"]
+atlas = ExtResource("4")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_right_2"]
+atlas = ExtResource("4")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="idle_right_3"]
+atlas = ExtResource("4")
+region = Rect2(288, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_down_0"]
+atlas = ExtResource("5")
+region = Rect2(0, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_down_1"]
+atlas = ExtResource("5")
+region = Rect2(96, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_down_2"]
+atlas = ExtResource("5")
+region = Rect2(192, 0, 96, 128)
+
+[sub_resource type="AtlasTexture" id="walk_down_3"]
+atlas = ExtResource("5")
+region = Rect2(288, 0, 96, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("parle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("parle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("parle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("parle_3")
+}],
+"loop": true,
+"name": &"parle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_left_3")
+}],
+"loop": true,
+"name": &"idle_left",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle_right_3")
+}],
+"loop": true,
+"name": &"idle_right",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk_down_3")
+}],
+"loop": true,
+"name": &"walk_down",
+"speed": 6.0
+}]

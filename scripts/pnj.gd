@@ -18,7 +18,17 @@ func interagir() -> void:
 	if dialogue_apres != "" and GameState.a_drapeau(drapeau_apres):
 		id = dialogue_apres
 	if id != "":
+		_animer("parle")
 		await Dialogue.jouer(id)
+		_animer("idle")
+
+
+## Avec un enfant « Sprite » (AnimatedSprite2D) qui a les animations « idle » et
+## « parle », le personnage s'anime pendant qu'il parle.
+func _animer(nom: String) -> void:
+	var sprite := get_node_or_null("Sprite") as AnimatedSprite2D
+	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation(nom):
+		sprite.play(nom)
 
 
 func _draw() -> void:
@@ -30,5 +40,5 @@ func _draw() -> void:
 		draw_circle(Vector2(7, -5), 3, Color("222E76"))
 		_dessiner_texte(nom_affiche, Vector2(0, -34))
 	else:
-		_dessiner_texte(nom_affiche, Vector2(0, -100))
+		_dessiner_texte(nom_affiche, Vector2(0, -hauteur_texte))
 	_dessiner_invite()

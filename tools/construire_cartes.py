@@ -1,5 +1,6 @@
 """Construit les 5 salles de GRAAL en TileMap, avec des tuiles dessinées de zéro.
 
+  foret.tscn        l'orée de la forêt : l'histoire commence ici, devant le donjon
   donjon.tscn       salle principale : relie toutes les pièces
   reservoir.tscn    minijeu des explosifs     (clé 1)
   armurerie.tscn    minijeu de l'armurerie    (clé 2)
@@ -19,6 +20,7 @@ Utilisation :
   python tools/construire_cartes.py <dossier des aperçus>
 """
 
+import math
 import random
 import sys
 from pathlib import Path
@@ -32,7 +34,6 @@ RACINE = Path(__file__).resolve().parent.parent
 APERCUS = Path(sys.argv[1])
 CARTES = "assets/images/cartes"
 SPR = "assets/images/sprites"
-OBJ_0X72 = "assets/images/donjon/objets"
 T, E = 32, 64
 COLS, LIGNES = 20, 11
 
@@ -140,6 +141,16 @@ def piege(c, r):
     return centre(c, r)
 
 
+def personnage(nom, pos, nom_affiche, dialogue_id, frames, case, dialogue_apres="", drapeau_apres="", hauteur=140):
+    """PNJ animé (sprites normalisés de l'équipe, voir tools/normaliser_pnj.py). pos = pieds."""
+    return dict(nom=nom, pos=pos, nom_affiche=nom_affiche, dialogue_id=dialogue_id, frames=frames, case=case,
+                dialogue_apres=dialogue_apres, drapeau_apres=drapeau_apres, hauteur=hauteur)
+
+
+GARDIEN = dict(frames=f"{SPR}/guardian/gardien_frames.tres", case=(128, 144))
+HOMME = dict(frames=f"{SPR}/mysterious_man/homme_mysterieux_frames.tres", case=(96, 128))
+
+
 def retour_donjon(repere):
     return [dict(nom="SortieDonjon", centre=(640, 690), taille=(128, 40), libelle="Donjon", drapeau="",
                  message="", destination="res://scenes/donjon.tscn", repere=repere)]
@@ -212,7 +223,8 @@ LIEUX = [
         ],
         pieges=[piege(4, 6), piege(15, 8), piege(12, 3), piege(7, 8)],
         cercles=[],
-        gardien=(540, 620),
+        pnjs=[personnage("Gardien", (520, 600), "Le gardien", "gardien_accueil", dialogue_apres="gardien_conseil",
+                         drapeau_apres="vu_gardien", hauteur=150, **GARDIEN)],
         sorties=[
             dict(nom="SortieReservoir", centre=(24, 256), taille=(48, 128), libelle="Réservoir", drapeau="",
                  message="", destination="res://scenes/reservoir.tscn", repere="Depart"),
@@ -222,13 +234,16 @@ LIEUX = [
                  drapeau=CLE2, message=MSG["labo"], destination="res://scenes/laboratoire.tscn", repere="Depart"),
             dict(nom="SortieRelique", centre=(640, 150), taille=(128, 44), libelle="Relique", drapeau=CLE3,
                  message=MSG["relique"], destination="res://scenes/relique.tscn", repere="Depart"),
+            dict(nom="SortieForet", centre=(640, 692), taille=(128, 28), libelle="Forêt", drapeau="",
+                 message="", destination="res://scenes/foret.tscn", repere="DepuisDonjon"),
         ],
         reperes={"Depart": (640, 610), "DepuisReservoir": (130, 256), "DepuisArmurerie": (130, 512),
-                 "DepuisLaboratoire": (1150, 384), "DepuisRelique": (640, 230)},
+                 "DepuisLaboratoire": (1150, 384), "DepuisRelique": (640, 230), "DepuisForet": (640, 600)},
         etiquettes=[("EtiquetteReservoir", "Réservoir", (70, 200), 140),
                     ("EtiquetteArmurerie", "Armurerie", (70, 456), 140),
                     ("EtiquetteLaboratoire", "Laboratoire", (1070, 328), 140),
-                    ("EtiquetteRelique", "Relique", (570, 96), 140)],
+                    ("EtiquetteRelique", "Relique", (570, 96), 140),
+                    ("EtiquetteForet", "Sortie", (700, 652), 120)],
         apercus=[(), (CLE1, CLE2, CLE3)],
     ),
     dict(
@@ -332,6 +347,140 @@ LIEUX = [
         apercus=[()],
     ),
 ]
+
+
+# --- La forêt (extérieur) -------------------------------------------------------------
+
+OBJ = f"{CARTES}/objets"
+CHEMIN_FORET = [(575, 740), (585, 640), (650, 560), (720, 480), (705, 400), (655, 330), (640, 285)]
+
+
+def sol_foret():
+    """Sol de la forêt (640 x 360, affiché x2) : herbe, chemin de terre, clairière devant la porte."""
+    rng = random.Random(21)
+    W, H = 640, 360
+    im = Image.new("RGBA", (W, H))
+    px = im.load()
+    # bruit doux : grille grossière interpolée
+    g = 12
+    grille = [[rng.random() for _ in range(W // g + 2)] for _ in range(H // g + 2)]
+
+    def bruit(x, y):
+        gx, gy = x / g, y / g
+        x0, y0 = int(gx), int(gy)
+        fx, fy = gx - x0, gy - y0
+        a = grille[y0][x0] * (1 - fx) + grille[y0][x0 + 1] * fx
+        b = grille[y0 + 1][x0] * (1 - fx) + grille[y0 + 1][x0 + 1] * fx
+        return a * (1 - fy) + b * fy
+
+    pts = [(x / 2, y / 2) for x, y in CHEMIN_FORET]
+
+    def dist_chemin(x, y):
+        best = 1e9
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            dx, dy = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+            best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
+        return best
+
+    herbes = [(52, 86, 42), (64, 102, 48), (76, 116, 54), (92, 132, 62)]
+    terres = [(112, 86, 58), (138, 108, 72), (160, 128, 86)]
+    for y in range(H):
+        for x in range(W):
+            n = bruit(x, y)
+            d = dist_chemin(x, y)
+            clairiere = ((x - 320) / 78) ** 2 + ((y - 150) / 30) ** 2
+            largeur = 16 + 4 * n
+            # ombre de la forêt sur les bords
+            ombre = max(0.0, 1 - min(x, W - x) / 150) * 0.45 + max(0.0, 1 - (H - y) / 40) * 0.2
+            if d < largeur or clairiere < 1 + 0.25 * n:
+                t = n + rng.uniform(-0.2, 0.2)
+                c = terres[0 if t < 0.35 else 1 if t < 0.75 else 2]
+                bord = min(largeur - d, (1 + 0.25 * n - clairiere) * 20)
+                if bord < 2.5 and rng.random() < 0.5:
+                    c = herbes[1]
+            else:
+                t = n + rng.uniform(-0.18, 0.18) - ombre
+                c = herbes[0 if t < 0.25 else 1 if t < 0.5 else 2 if t < 0.8 else 3]
+            px[x, y] = c + (255,)
+    d = ImageDraw.Draw(im)
+    for _ in range(60):  # cailloux sur le chemin
+        x, y = rng.randint(0, W - 1), rng.randint(0, H - 1)
+        if dist_chemin(x, y) < 13:
+            d.point((x, y), fill=(178, 166, 146))
+            d.point((x + 1, y + 1), fill=(96, 78, 56))
+    for i in range(9):  # dalles de la clairière
+        a = math.pi * (0.1 + 0.8 * i / 8)
+        cx, cy = 320 + 60 * math.cos(a), 150 - 4 + 22 * math.sin(a) * 0.6 + 8
+        d.ellipse((cx - 7, cy - 4, cx + 7, cy + 4), fill=(140, 134, 124), outline=(78, 72, 66))
+        d.line((cx - 5, cy - 3, cx + 4, cy - 3), fill=(168, 162, 150))
+    for _ in range(900):  # touffes d'herbe et fleurs
+        x, y = rng.randint(2, W - 3), rng.randint(2, H - 3)
+        if dist_chemin(x, y) < 20 or ((x - 320) / 82) ** 2 + ((y - 150) / 34) ** 2 < 1:
+            continue
+        if rng.random() < 0.82:
+            d.line((x, y, x, y - 2), fill=(40, 70, 34))
+            d.point((x + 1, y - 1), fill=(104, 146, 70))
+        else:
+            c = rng.choice(((236, 232, 214), (240, 206, 84), (214, 120, 160), (140, 160, 230)))
+            d.point((x, y), fill=c)
+            d.point((x, y + 1), fill=(40, 70, 34))
+    im.save(RACINE / CARTES / "foret_sol.png")
+
+
+def arbre_f(nom, x, y, sorte="arbre_1"):
+    if sorte == "sapin":
+        return eq(nom, f"{OBJ}/sapin.png", (x, y), ech=2.0, net=True, obstacle=(26, 16))
+    return eq(nom, f"{OBJ}/{sorte}.png", (x, y), ech=2.0, net=True, obstacle=(32, 16))
+
+
+ARBRES = [
+    (70, 150, "sapin"), (200, 120, "arbre_1"), (300, 230, "sapin"), (40, 300, "arbre_2"), (160, 270, "arbre_1"),
+    (60, 430, "sapin"), (180, 400, "arbre_2"), (90, 570, "arbre_1"), (30, 720, "arbre_2"), (170, 740, "sapin"),
+    (310, 720, "arbre_1"), (420, 760, "sapin"),
+    (1210, 150, "sapin"), (1080, 120, "arbre_2"), (985, 230, "sapin"), (1240, 300, "arbre_1"), (1120, 270, "arbre_2"),
+    (1220, 440, "sapin"), (1100, 420, "arbre_1"), (1250, 600, "arbre_2"), (1000, 720, "arbre_1"),
+    (1130, 740, "sapin"), (1260, 740, "arbre_1"), (870, 760, "arbre_2"),
+]
+
+FORET = dict(
+    fichier="foret", racine="Foret", nom_lieu="foret", titre="L'orée de la forêt", couleur_fond="1E2A1C",
+    teinte=None, dialogue_arrivee="entree_arrivee",
+    fond=f"{CARTES}/foret_sol.png",
+    carte_objets=[dict(nom="Facade", chemin=f"{OBJ}/facade_donjon.png", pos=(320, -10))],
+    portes=[], pieges=[], cercles=[],
+    decor=[arbre_f(f"Arbre{i + 1}", x, y, s) for i, (x, y, s) in enumerate(ARBRES)] + [
+        equipe("PorteFermee", "doors/normalized/stone_door_closed.png", (640, 270), ("parle_informateur", False),
+               ech=0.42),
+        equipe("PorteOuverte", "doors/normalized/stone_door_open.png", (640, 270), ("parle_informateur", True),
+               ech=0.42),
+        equipe("Torche1", "decorations/torch_lit.png", (530, 190), nb=4),
+        equipe("Torche2", "decorations/torch_lit.png", (750, 190), nb=4),
+        eq("Buisson1", f"{OBJ}/buisson.png", (390, 340), ech=2.0, net=True, obstacle=(56, 14)),
+        eq("Buisson2", f"{OBJ}/buisson.png", (905, 345), ech=2.0, net=True, obstacle=(56, 14)),
+        eq("Buisson3", f"{OBJ}/buisson.png", (260, 480), ech=2.0, net=True, obstacle=(56, 14)),
+        eq("Buisson4", f"{OBJ}/buisson.png", (1030, 520), ech=2.0, net=True, obstacle=(56, 14)),
+        eq("Buisson5", f"{OBJ}/buisson.png", (430, 650), ech=2.0, net=True, obstacle=(56, 14)),
+        eq("Buisson6", f"{OBJ}/buisson.png", (850, 660), ech=2.0, net=True, obstacle=(56, 14)),
+        eq("Rocher1", f"{OBJ}/rocher.png", (480, 560), ech=2.0, net=True, obstacle=(48, 14)),
+        eq("Rocher2", f"{OBJ}/rocher.png", (980, 610), ech=2.0, net=True, obstacle=(48, 14)),
+        eq("Rocher3", f"{OBJ}/rocher.png", (340, 580), ech=2.0, net=True, obstacle=(48, 14)),
+        eq("Souche1", f"{OBJ}/souche.png", (880, 500), ech=2.0, net=True, obstacle=(40, 14)),
+        eq("Souche2", f"{OBJ}/souche.png", (300, 400), ech=2.0, net=True, obstacle=(40, 14)),
+    ],
+    # façade (sauf la porte), porte fermée, et forêt dense au-dessus des côtés
+    murs_rects=[(320, 0, 586, 262), (694, 0, 960, 262), (586, 0, 694, 250), (0, 0, 320, 190), (960, 0, 1280, 190)],
+    pnjs=[personnage("HommeMysterieux", (800, 420), "Homme mystérieux", "informateur",
+                     dialogue_apres="informateur_apres", drapeau_apres="parle_informateur", hauteur=130, **HOMME)],
+    sorties=[dict(nom="SortieDonjon", centre=(640, 278), taille=(110, 34), libelle="Donjon",
+                  drapeau="parle_informateur",
+                  message="Avant d'entrer, je devrais écouter ce que cet homme mystérieux a à dire.",
+                  destination="res://scenes/donjon.tscn", repere="DepuisForet")],
+    reperes={"Depart": (590, 650), "DepuisDonjon": (640, 340)},
+    etiquettes=[],
+    apercus=[(), ("parle_informateur",)],
+)
+LIEUX.insert(0, FORET)
 
 
 # --- Écriture des fichiers Godot -----------------------------------------------------
@@ -450,8 +599,15 @@ def ecrire_scene(L, sol, murs, coords):
     t = L.get("teinte")
     sc.noeuds.append('[node name="Carte" type="Node2D" parent="."]\nz_index = -10\ntexture_filter = 1\n'
                      + (f"modulate = Color({t[0]}, {t[1]}, {t[2]}, 1)\n" if t else ""))
-    tileset = sc.res("TileSet", f"res://{CARTES}/tuiles.tres")
-    for nom, cellules in (("Sol", sol), ("Murs", murs)):
+    if "fond" in L:   # extérieur : un sol dessiné d'un seul tenant
+        sc.noeuds.append(f'[node name="Sol" type="Sprite2D" parent="Carte"]\nscale = Vector2(2, 2)\ncentered = false\n'
+                         f'texture = ExtResource("{sc.res("Texture2D", "res://" + L["fond"])}")\n')
+    for o in L.get("carte_objets", []):
+        sc.noeuds.append(f'[node name="{o["nom"]}" type="Sprite2D" parent="Carte"]\n'
+                         f"position = Vector2({o['pos'][0]}, {o['pos'][1]})\nscale = Vector2(2, 2)\ncentered = false\n"
+                         f'texture = ExtResource("{sc.res("Texture2D", "res://" + o["chemin"])}")\n')
+    tileset = sc.res("TileSet", f"res://{CARTES}/tuiles.tres") if sol or murs else None
+    for nom, cellules in (("Sol", sol), ("Murs", murs)) if tileset else ():
         sc.noeuds.append(f'[node name="{nom}" type="TileMapLayer" parent="Carte"]\nscale = Vector2(2, 2)\n'
                          f"tile_map_data = {donnees_tilemap(cellules, coords)}\n"
                          f'tile_set = ExtResource("{tileset}")\n')
@@ -499,6 +655,11 @@ def ecrire_scene(L, sol, murs, coords):
         sprite_pied(sc, eq("Sprite", r["sprite"], (0, 0)), "Relique", (0, 0))
         obstacles.append(((r["pos"][0] - 55, r["pos"][1] - 30), (110, 30)))
 
+    for (x0, y0, x1, y1) in L.get("murs_rects", []):
+        obstacles.append(((x0, y0), (x1 - x0, y1 - y0)))
+    for p in L.get("pnjs", []):
+        obstacles.append(((p["pos"][0] - 22, p["pos"][1] - 10), (44, 18)))
+
     sc.noeuds.append('[node name="Obstacles" type="StaticBody2D" parent="."]\n')
     for i, ((x, y), (w, h)) in enumerate(obstacles):
         f = sc.forme("RectangleShape2D", size=f"Vector2({w:g}, {h:g})")
@@ -518,14 +679,18 @@ def ecrire_scene(L, sol, murs, coords):
             n += f'drapeau_requis = "{s["drapeau"]}"\nmessage_bloque = "{s["message"]}"\n'
         sc.noeuds.append(n)
 
-    if "gardien" in L:
-        fr = sc.frames(f"res://{OBJ_0X72}/gardien_idle.png", 16, 28, 4, 5)
-        sc.noeuds.append(f'[node name="Gardien" parent="." instance=ExtResource("{sc.res("PackedScene", "res://scenes/pnj.tscn")}")]\n'
-                         f'position = Vector2({L["gardien"][0]}, {L["gardien"][1]})\nnom_affiche = "Le gardien"\n'
-                         f'dialogue_id = "gardien_accueil"\nhauteur_texte = 100.0\ncouleur_texte = {couleur(CLAIR)}\n')
-        sc.noeuds.append('[node name="Sprite" type="AnimatedSprite2D" parent="Gardien"]\n'
-                         "texture_filter = 1\nposition = Vector2(0, -40)\nscale = Vector2(4, 4)\n"
-                         f'sprite_frames = SubResource("{fr}")\nautoplay = "default"\n')
+    for p in L.get("pnjs", []):
+        n = (f'[node name="{p["nom"]}" parent="." instance=ExtResource("{sc.res("PackedScene", "res://scenes/pnj.tscn")}")]\n'
+             f'position = Vector2({p["pos"][0]}, {p["pos"][1]})\nnom_affiche = "{p["nom_affiche"]}"\n'
+             f'dialogue_id = "{p["dialogue_id"]}"\nhauteur_texte = {float(p["hauteur"])}\ncouleur_texte = {couleur(CLAIR)}\n')
+        if p["dialogue_apres"]:
+            n += f'dialogue_apres = "{p["dialogue_apres"]}"\ndrapeau_apres = "{p["drapeau_apres"]}"\n'
+        sc.noeuds.append(n)
+        # pieds du sprite à 8 px sous l'origine, comme Mark
+        sc.noeuds.append(f'[node name="Sprite" type="AnimatedSprite2D" parent="{p["nom"]}"]\n'
+                         f'position = Vector2(0, {-(p["case"][1] / 2 - 16):g})\n'
+                         f'sprite_frames = ExtResource("{sc.res("SpriteFrames", "res://" + p["frames"])}")\n'
+                         'animation = &"idle"\nautoplay = "idle"\n')
 
     d = L["reperes"]["Depart"]
     sc.noeuds.append(f'[node name="Joueur" parent="." instance=ExtResource("{sc.res("PackedScene", "res://scenes/joueur.tscn")}")]\n'
@@ -551,6 +716,10 @@ def ecrire_apercus(L, sol, murs, coords, solides):
     for i, poses in enumerate(L["apercus"]):
         vis = lambda dr: not dr or not dr[0] or (dr[0] in poses) == dr[1]
         carte = Image.new("RGBA", (COLS * T, 23 * T // 2), tuple(int(L["couleur_fond"][j:j + 2], 16) for j in (0, 2, 4)) + (255,))
+        if "fond" in L:
+            carte.alpha_composite(image(L["fond"]))
+        for o in L.get("carte_objets", []):
+            carte.alpha_composite(image(o["chemin"]), (o["pos"][0] // 2, max(0, o["pos"][1] // 2)))
         for calque in (sol, murs):
             for (c, r), n in calque.items():
                 carte.alpha_composite(tuile(n), (c * T, r * T))
@@ -582,9 +751,10 @@ def ecrire_apercus(L, sol, murs, coords, solides):
             objets.append(eq("Relique", L["relique"]["sprite"], L["relique"]["pos"]))
         objets.append(eq("Mark", f"{SPR}/player/normalized/player_idle_front.png",
                          (L["reperes"]["Depart"][0], L["reperes"]["Depart"][1] - 48 + 64 - 8), nb=4))
-        if "gardien" in L:
-            objets.append(eq("Gardien", f"{OBJ_0X72}/gardien_idle.png", (L["gardien"][0], L["gardien"][1] + 16),
-                             ech=4.0, nb=4, net=True))
+        for p in L.get("pnjs", []):
+            dossier = p["frames"].rsplit("/", 1)[0]
+            objets.append(eq(p["nom"], f"{dossier}/normalized/idle.png", (p["pos"][0], p["pos"][1] + 8),
+                             nb=Image.open(RACINE / dossier / "normalized" / "idle.png").width // p["case"][0]))
         for o in sorted(objets, key=lambda o: o["pied"][1]):
             im = image(o["chemin"], o["nb"])
             im = im.crop(im.getbbox())
@@ -597,7 +767,7 @@ def ecrire_apercus(L, sol, murs, coords, solides):
                 img.alpha_composite(im, (round(x - im.width / 2), round(y - im.height / 2)))
             else:
                 img.alpha_composite(im, (round(x - im.width / 2), round(y - o["dec"] - im.height)))
-        nom = L["fichier"] + ("" if i == 0 else "_3cles")
+        nom = L["fichier"] + ("" if i == 0 else "_apres")
         img.save(APERCUS / f"{nom}.png")
 
         dbg = img.copy()
@@ -613,6 +783,10 @@ def ecrire_apercus(L, sol, murs, coords, solides):
                 w, h = o["obstacle"]
                 dr.rectangle((o["pied"][0] - w / 2, o["pied"][1] - h, o["pied"][0] + w / 2, o["pied"][1]),
                              fill=(255, 0, 0, 140))
+        for (x0, y0, x1, y1) in L.get("murs_rects", []):
+            dr.rectangle((x0, y0, x1, y1), fill=(255, 0, 0, 70))
+        for p in L.get("pnjs", []):
+            dr.rectangle((p["pos"][0] - 22, p["pos"][1] - 10, p["pos"][0] + 22, p["pos"][1] + 8), fill=(255, 0, 0, 140))
         for s in L["sorties"]:
             (cx, cy), (w, h) = s["centre"], s["taille"]
             dr.rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), fill=(0, 120, 255, 120))
@@ -625,8 +799,9 @@ def main():
     APERCUS.mkdir(parents=True, exist_ok=True)
     coords, solides = dessiner_tuiles.construire()
     ecrire_tileset(coords, solides)
+    sol_foret()
     for L in LIEUX:
-        sol, murs = plan(**L["plan"])
+        sol, murs = plan(**L["plan"]) if "plan" in L else ({}, {})
         ecrire_scene(L, sol, murs, coords)
         ecrire_apercus(L, sol, murs, coords, solides)
         print("OK :", L["fichier"])

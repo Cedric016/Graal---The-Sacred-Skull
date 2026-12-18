@@ -35,8 +35,11 @@ func _draw() -> void:
 
 
 func _dessiner_texte(texte: String, position_texte: Vector2) -> void:
-	draw_string(ThemeDB.fallback_font, position_texte - Vector2(60, 0), texte,
-			HORIZONTAL_ALIGNMENT_CENTER, 120, 18, couleur_texte)
+	# Largeur calculée d'après le texte : les noms longs ne sont plus coupés.
+	var police := ThemeDB.fallback_font
+	var largeur := maxf(120.0, police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8.0)
+	draw_string(police, position_texte - Vector2(largeur / 2.0, 0), texte,
+			HORIZONTAL_ALIGNMENT_CENTER, largeur, 18, couleur_texte)
 
 
 func _dessiner_invite() -> void:

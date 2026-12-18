@@ -17,8 +17,8 @@
 [ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/crate_wood.png" id="15"]
 [ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/amphora_intact.png" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="17"]
-[ext_resource type="Texture2D" path="res://assets/images/donjon/objets/gardien_idle.png" id="18"]
-[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="18"]
+[ext_resource type="SpriteFrames" path="res://assets/images/sprites/guardian/gardien_frames.tres" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="20"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0_0"]
@@ -116,41 +116,8 @@ size = Vector2(52, 20)
 [sub_resource type="RectangleShape2D" id="Forme_18"]
 size = Vector2(44, 16)
 
-[sub_resource type="AtlasTexture" id="Atlas_2_0"]
-atlas = ExtResource("18")
-region = Rect2(0, 0, 16, 28)
-
-[sub_resource type="AtlasTexture" id="Atlas_2_1"]
-atlas = ExtResource("18")
-region = Rect2(16, 0, 16, 28)
-
-[sub_resource type="AtlasTexture" id="Atlas_2_2"]
-atlas = ExtResource("18")
-region = Rect2(32, 0, 16, 28)
-
-[sub_resource type="AtlasTexture" id="Atlas_2_3"]
-atlas = ExtResource("18")
-region = Rect2(48, 0, 16, 28)
-
-[sub_resource type="SpriteFrames" id="Frames_2"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_2_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_2_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_2_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_2_3")
-}],
-"loop": true,
-"name": &"default",
-"speed": 5.0
-}]
+[sub_resource type="RectangleShape2D" id="Forme_19"]
+size = Vector2(44, 18)
 
 [node name="Donjon" type="Node2D"]
 y_sort_enabled = true
@@ -420,6 +387,10 @@ shape = SubResource("Forme_17")
 position = Vector2(1170, 192)
 shape = SubResource("Forme_18")
 
+[node name="Forme11" type="CollisionShape2D" parent="Obstacles"]
+position = Vector2(520, 599)
+shape = SubResource("Forme_19")
+
 [node name="Depart" type="Marker2D" parent="."]
 position = Vector2(640, 610)
 
@@ -434,6 +405,9 @@ position = Vector2(1150, 384)
 
 [node name="DepuisRelique" type="Marker2D" parent="."]
 position = Vector2(640, 230)
+
+[node name="DepuisForet" type="Marker2D" parent="."]
+position = Vector2(640, 600)
 
 [node name="SortieReservoir" parent="." instance=ExtResource("17")]
 position = Vector2(24, 256)
@@ -473,19 +447,28 @@ dessiner_zone = false
 drapeau_requis = "minijeu_laboratoire_reussi"
 message_bloque = "La grille de la relique a trois serrures. Il te manque des clés."
 
-[node name="Gardien" parent="." instance=ExtResource("19")]
-position = Vector2(540, 620)
+[node name="SortieForet" parent="." instance=ExtResource("17")]
+position = Vector2(640, 692)
+destination = "res://scenes/foret.tscn"
+point_arrivee = "DepuisDonjon"
+libelle = "Forêt"
+taille = Vector2(128, 28)
+dessiner_zone = false
+
+[node name="Gardien" parent="." instance=ExtResource("18")]
+position = Vector2(520, 600)
 nom_affiche = "Le gardien"
 dialogue_id = "gardien_accueil"
-hauteur_texte = 100.0
+hauteur_texte = 150.0
 couleur_texte = Color(0.953, 0.937, 0.902, 1)
+dialogue_apres = "gardien_conseil"
+drapeau_apres = "vu_gardien"
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Gardien"]
-texture_filter = 1
-position = Vector2(0, -40)
-scale = Vector2(4, 4)
-sprite_frames = SubResource("Frames_2")
-autoplay = "default"
+position = Vector2(0, -56)
+sprite_frames = ExtResource("19")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="Joueur" parent="." instance=ExtResource("20")]
 position = Vector2(640, 610)
@@ -539,4 +522,16 @@ theme_override_colors/font_outline_color = Color(0.078, 0.086, 0.122, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
 text = "Relique"
+horizontal_alignment = 1
+
+[node name="EtiquetteForet" type="Label" parent="Etiquettes"]
+offset_left = 700
+offset_top = 652
+offset_right = 820
+offset_bottom = 680
+theme_override_colors/font_color = Color(0.953, 0.937, 0.902, 1)
+theme_override_colors/font_outline_color = Color(0.078, 0.086, 0.122, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Sortie"
 horizontal_alignment = 1

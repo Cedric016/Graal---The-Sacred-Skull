@@ -455,6 +455,197 @@ def bombe():
     return bande
 
 
+# --- Forêt (extérieur du donjon) -------------------------------------------------
+
+FEUILLE_SOMBRE = (30, 58, 36)
+FEUILLE = (48, 92, 48)
+FEUILLE_CLAIRE = (82, 132, 62)
+FEUILLE_LUMIERE = (128, 170, 84)
+ECORCE = (86, 60, 40)
+ECORCE_SOMBRE = (58, 40, 28)
+ECORCE_CLAIRE = (116, 84, 56)
+
+
+def feuillage(im, cercles, rng, palette=(FEUILLE_SOMBRE, FEUILLE, FEUILLE_CLAIRE, FEUILLE_LUMIERE), baies=0):
+    """Remplit une masse de feuilles (union de cercles) éclairée par le haut-gauche, avec contour."""
+    px = im.load()
+    w, h = im.size
+    masque = set()
+    for y in range(h):
+        for x in range(w):
+            for cx, cy, r in cercles:
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    masque.add((x, y))
+                    break
+    for x, y in masque:
+        # « hauteur » locale : la meilleure des bosses qui couvrent le pixel
+        lum = -1.0
+        for cx, cy, r in cercles:
+            d2 = (x - cx) ** 2 + (y - cy) ** 2
+            if d2 <= r * r:
+                lum = max(lum, ((cx - r * 0.35 - x) * 0.6 + (cy - r * 0.35 - y)) / r * -1)
+        t = max(0.0, min(1.0, 0.55 - lum * 0.45 + rng.uniform(-0.12, 0.12)))
+        idx = 3 if t > 0.86 else 2 if t > 0.6 else 1 if t > 0.3 else 0
+        px[x, y] = palette[idx] + (255,)
+    for x, y in masque:  # contour sombre
+        if any((x + dx, y + dy) not in masque for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            px[x, y] = CONTOUR + (255,)
+    for _ in range(baies):
+        x, y = rng.choice(sorted(masque))
+        if all((x + dx, y + dy) in masque for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1))):
+            px[x, y] = (186, 52, 60, 255)
+            px[x + 1, y + 1] = (120, 30, 40, 255)
+
+
+def ombre_sol(d, boite, alpha=80):
+    d.ellipse(boite, fill=(0, 0, 0, alpha))
+
+
+def arbre(graine):
+    """Feuillu 64 x 84 : ombre, tronc avec racines, feuillage en grappes."""
+    rng = random.Random(graine)
+    im = Image.new("RGBA", (64, 84), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ombre_sol(d, (10, 72, 54, 83))
+    d.polygon(((26, 79), (24, 82), (31, 78), (33, 78), (40, 82), (38, 79), (37, 54), (27, 54)), fill=ECORCE)
+    d.line((27, 54, 27, 79), fill=ECORCE_SOMBRE)
+    d.line((29, 56, 29, 76), fill=ECORCE_CLAIRE)
+    d.line((36, 54, 36, 79), fill=ECORCE_SOMBRE)
+    d.line((24, 82, 40, 82), fill=CONTOUR)
+    cercles = [(32, 30, 20), (18, 38, 14), (46, 38, 14), (24, 20, 13), (41, 21, 13), (32, 48, 12)]
+    cercles = [(cx + rng.randint(-2, 2), cy + rng.randint(-2, 2), r + rng.randint(-1, 1)) for cx, cy, r in cercles]
+    feuillage(im, cercles, rng)
+    return im
+
+
+def sapin(graine):
+    """Sapin 48 x 92 : étages de branches en triangles."""
+    rng = random.Random(graine)
+    im = Image.new("RGBA", (48, 92), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ombre_sol(d, (8, 81, 40, 91))
+    d.rectangle((21, 70, 27, 87), fill=ECORCE, outline=CONTOUR)
+    d.line((22, 71, 22, 86), fill=ECORCE_CLAIRE)
+    palette = ((22, 50, 40), (34, 74, 54), (56, 104, 66), (92, 140, 84))
+    for i, (haut, bas, demi) in enumerate(((2, 30, 10), (16, 48, 15), (30, 64, 19), (44, 78, 23))):
+        pts = ((24, haut), (24 - demi, bas), (24 + demi, bas))
+        couche = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(couche).polygon(pts, fill=palette[1], outline=CONTOUR)
+        cp = couche.load()
+        for y in range(haut + 1, bas):
+            for x in range(24 - demi, 24 + demi + 1):
+                if cp[x, y][3] and cp[x, y][:3] != CONTOUR:
+                    t = (x - (24 - demi)) / (2 * demi) + rng.uniform(-0.15, 0.15)
+                    cp[x, y] = (palette[3] if t < 0.22 else palette[2] if t < 0.48 else
+                                palette[1] if t < 0.8 else palette[0]) + (255,)
+        for x in range(24 - demi + 1, 24 + demi, 3):  # dents du bas de l'étage
+            cp[x, bas] = CONTOUR + (255,)
+        im.alpha_composite(couche)
+    return im
+
+
+def buisson(graine):
+    rng = random.Random(graine)
+    im = Image.new("RGBA", (36, 26), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ombre_sol(d, (3, 18, 33, 25), 70)
+    feuillage(im, [(11, 15, 8), (24, 15, 9), (17, 10, 8)], rng, baies=4)
+    return im
+
+
+def rocher(graine):
+    rng = random.Random(graine)
+    im = Image.new("RGBA", (30, 22), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ombre_sol(d, (2, 14, 28, 21), 70)
+    pts = ((4, 17), (2, 11), (7, 4), (16, 2), (25, 6), (28, 13), (24, 18), (12, 19))
+    d.polygon(pts, fill=(118, 116, 110), outline=CONTOUR)
+    d.polygon(((7, 5), (16, 3), (22, 6), (14, 9), (6, 10)), fill=(150, 148, 140))
+    d.line((15, 10, 24, 17), fill=(86, 84, 80))
+    for _ in range(4):
+        d.point((rng.randint(8, 22), rng.randint(9, 16)), fill=MOUSSE)
+    return im
+
+
+def souche():
+    im = Image.new("RGBA", (28, 22), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ombre_sol(d, (2, 14, 26, 21), 70)
+    d.rectangle((6, 8, 21, 17), fill=ECORCE, outline=CONTOUR)
+    d.polygon(((3, 18), (6, 14), (6, 18)), fill=ECORCE_SOMBRE)
+    d.polygon(((24, 18), (21, 14), (21, 18)), fill=ECORCE_SOMBRE)
+    d.ellipse((5, 3, 22, 12), fill=(176, 136, 90), outline=CONTOUR)
+    d.ellipse((9, 5, 18, 10), outline=(140, 102, 64))
+    d.point((13, 7), fill=(140, 102, 64))
+    return im
+
+
+def facade_donjon():
+    """Façade du donjon vue de face (320 x 140), avec un renfoncement pour la porte de pierre
+    de l'équipe (posée par-dessus dans Godot), deux contreforts, créneaux, mousse et lierre."""
+    rng = random.Random(9)
+    W, H = 320, 140
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pierre, pierre_c, pierre_s, joint = (104, 98, 92), (132, 125, 116), (76, 71, 66), (46, 42, 40)
+
+    def mur(x0, y0, x1, y1, base, decal=0):
+        d.rectangle((x0, y0, x1, y1), fill=joint)
+        for rang, y in enumerate(range(y0, y1, 10)):
+            off = (rang % 2) * 11 + decal
+            for x in range(x0 - off, x1, 22):
+                l, r = max(x + 1, x0), min(x + 21, x1)
+                if r <= l:
+                    continue
+                c = varie(base, rng, 7)
+                d.rectangle((l, y + 1, r, min(y + 9, y1)), fill=c)
+                d.line((l, y + 1, r, y + 1), fill=melange(c, (255, 255, 255), 0.18))
+                d.line((l, min(y + 9, y1), r, min(y + 9, y1)), fill=melange(c, (0, 0, 0), 0.25))
+
+    # Corps du mur + créneaux
+    mur(0, 18, W - 1, H - 1, pierre)
+    for x in range(0, W, 26):
+        mur(x, 4, x + 15, 18, pierre)
+        d.rectangle((x, 4, x + 15, 18), outline=CONTOUR)
+    d.line((0, 18, W - 1, 18), fill=CONTOUR)
+    d.line((0, 19, W - 1, 19), fill=pierre_c)
+    # Contreforts
+    for x0 in (0, W - 52):
+        mur(x0, 0, x0 + 51, H - 1, pierre_c, 5)
+        d.rectangle((x0, 0, x0 + 51, H - 1), outline=CONTOUR)
+        cote = x0 + 51 if x0 == 0 else x0
+        d.line((cote, 0, cote, H - 1), fill=pierre_s)
+        d.rectangle((x0 + 18, 40, x0 + 33, 70), fill=NOIR)               # meurtrière
+        d.rectangle((x0 + 18, 40, x0 + 33, 70), outline=pierre_s)
+        d.line((x0 + 25, 42, x0 + 25, 68), fill=(36, 36, 44))
+    # Renfoncement de la porte (arc) et marche
+    cx = W // 2
+    d.rectangle((cx - 40, 50, cx + 40, H - 1), fill=(30, 27, 26))
+    d.pieslice((cx - 40, 26, cx + 40, 74), 180, 360, fill=(30, 27, 26))
+    for a in range(180, 361, 15):
+        r = math.radians(a)
+        x, y = cx + 44 * math.cos(r), 50 + 28 * math.sin(r)
+        d.line((x, y, cx + 40 * math.cos(r), 50 + 24 * math.sin(r)), fill=pierre_c, width=3)
+    d.rectangle((cx - 46, 50, cx - 41, H - 1), fill=pierre_c, outline=CONTOUR)
+    d.rectangle((cx + 41, 50, cx + 46, H - 1), fill=pierre_s, outline=CONTOUR)
+    # Mousse au pied et lierre
+    for _ in range(140):
+        x = rng.randint(0, W - 1)
+        y = H - 1 - int(abs(rng.gauss(0, 5)))
+        if not (cx - 40 < x < cx + 40):
+            d.point((x, y), fill=varie(MOUSSE, rng, 14))
+    for x0 in (58, 236, 104):
+        x, y = x0, 20
+        while y < H - 10:
+            d.point((x, y), fill=FEUILLE_SOMBRE)
+            if rng.random() < 0.5:
+                d.point((x + rng.choice((-1, 1)), y), fill=FEUILLE_CLAIRE)
+            x += rng.choice((-1, 0, 0, 1))
+            y += 1
+    d.line((0, H - 1, W - 1, H - 1), fill=CONTOUR)
+    return im
+
+
 def cercle_runes():
     """Cercle de runes au sol (96 x 96), blanc : teinté dans Godot (vert, or…)."""
     im = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
@@ -510,13 +701,15 @@ def construire():
         c, r = i % colonnes, i // colonnes
         atlas.alpha_composite(im, (c * T, r * T))
         coords[nom] = (c, r)
-    solides = {n for n in tuiles if n.startswith(("chaperon", "briques", "mur_", "coin_", "eau", "escalier"))}
+    solides = {n for n in tuiles if n.startswith(("chaperon", "briques", "mur_", "coin_", "eau"))}
 
     (SORTIE / "objets").mkdir(parents=True, exist_ok=True)
     atlas.save(SORTIE / "tuiles.png")
     objets = {"porte_ouverte": porte("ouverte"), "porte_bois": porte("bois"), "porte_grille": porte("grille"),
               "grille_laterale": grille_laterale(), "pilier": pilier(), "piege": piege(), "bombe": bombe(),
-              "cercle_runes": cercle_runes()}
+              "cercle_runes": cercle_runes(),
+              "arbre_1": arbre(1), "arbre_2": arbre(5), "sapin": sapin(3), "buisson": buisson(2),
+              "rocher": rocher(4), "souche": souche(), "facade_donjon": facade_donjon()}
     for nom, im in objets.items():
         im.save(SORTIE / "objets" / f"{nom}.png")
     return coords, solides

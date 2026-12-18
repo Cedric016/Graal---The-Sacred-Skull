@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0ry5dogyit63"
-path="res://.godot/imported/gardien_idle.png-1b438f1c7e86a827ff909f290eb53f65.ctex"
+uid="uid://ba47fm0evj74c"
+path="res://.godot/imported/wooden_door_open.png-1caeb7430b584c0a4f9712c570cbc1aa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/donjon/objets/gardien_idle.png"
-dest_files=["res://.godot/imported/gardien_idle.png-1b438f1c7e86a827ff909f290eb53f65.ctex"]
+source_file="res://assets/images/sprites/doors/normalized/wooden_door_open.png"
+dest_files=["res://.godot/imported/wooden_door_open.png-1caeb7430b584c0a4f9712c570cbc1aa.ctex"]
 
 [params]
 
