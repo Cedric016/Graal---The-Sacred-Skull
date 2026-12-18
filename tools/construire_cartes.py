@@ -40,6 +40,16 @@ COLS, LIGNES = 20, 11
 CLE1, CLE2, CLE3 = ("minijeu_explosifs_reussi", "minijeu_armurerie_reussi",
                     "minijeu_laboratoire_reussi")
 CLAIR, SOMBRE = "F3EFE6", "14161F"
+AUTEL = "autel_complet"   # posé quand les trois clés sont sur l'autel (scripts/autel.gd)
+
+
+def sprites_autel():
+    """Autel vide / complet et les trois clés dans leurs empreintes (positions relatives)."""
+    return [eq("Sprite", f"{SPR}/relics/pedestal_empty.png", (0, 0), (AUTEL, False)),
+            eq("SpriteActif", f"{SPR}/relics/pedestal_active.png", (0, 0), (AUTEL, True)),
+            eq("Cle1", f"{SPR}/relics/key_complete.png", (-36, 1), ("cle_1_posee", True), ech=0.32, dec=64),
+            eq("Cle2", f"{SPR}/relics/key_complete.png", (0, 1), ("cle_2_posee", True), ech=0.32, dec=70),
+            eq("Cle3", f"{SPR}/relics/key_complete.png", (36, 1), ("cle_3_posee", True), ech=0.32, dec=64)]
 
 
 def px(c, r):
@@ -160,7 +170,7 @@ ETIQUETTE_RETOUR = [("EtiquetteRetour", "Retour au donjon", (490, 600), 300)]
 
 MSG = {
     "armurerie": "La grille de l'armurerie est verrouillée. Il faut la clé du réservoir.",
-    "relique": "La grille de la relique a trois serrures. Il te manque des clés.",
+    "relique": "La grille de la relique est scellée. Dépose les trois clés sur l'autel pour l'ouvrir.",
     "labo": "La grille du laboratoire est verrouillée. Il faut d'abord réussir l'armurerie.",
 }
 
@@ -203,7 +213,7 @@ LIEUX = [
         fichier="donjon", racine="Donjon", nom_lieu="donjon", titre="Le donjon", couleur_fond="14161F",
         teinte=None, dialogue_arrivee="intro",
         plan=dict(sol_de=sol_donjon, gauche=(3, 4, 7, 8), droite=(5, 6), escalier_bas=True, graine=7),
-        portes=porte_fond("Relique", 9, "porte_grille", CLE3)
+        portes=porte_fond("Relique", 9, "porte_grille", AUTEL)
         + grille_cote("GrilleArmurerie", 0, 7, CLE1) + grille_cote("GrilleLabo", 19, 5, CLE2),
         decor=[
             torche("Torche1", 352), torche("Torche2", 928),
@@ -212,11 +222,6 @@ LIEUX = [
             equipe("StatueDroite", "decorations/statue_knight.png", (760, 178), ech=0.8, obstacle=(44, 18)),
             pilier("Pilier1", 352, 300), pilier("Pilier2", 928, 300),
             pilier("Pilier3", 352, 560), pilier("Pilier4", 928, 560),
-            equipe("SocleVide", "relics/pedestal_empty.png", (640, 400), (CLE3, False), obstacle=(116, 34)),
-            equipe("SocleActif", "relics/pedestal_active.png", (640, 400), (CLE3, True)),
-            equipe("Cle1", "relics/key_complete.png", (604, 401), (CLE1, True), ech=0.32, dec=64),
-            equipe("Cle2", "relics/key_complete.png", (640, 401), (CLE2, True), ech=0.32, dec=70),
-            equipe("Cle3", "relics/key_complete.png", (676, 401), (CLE3, True), ech=0.32, dec=64),
             equipe("Tonneau", "decorations/barrel_wood.png", (110, 632), obstacle=(52, 20)),
             equipe("Caisse", "decorations/crate_wood.png", (1170, 632), obstacle=(52, 20)),
             equipe("Amphore", "decorations/amphora_intact.png", (1170, 200), obstacle=(44, 16)),
@@ -232,7 +237,7 @@ LIEUX = [
                  message=MSG["armurerie"], destination="res://scenes/armurerie.tscn", repere="Depart"),
             dict(nom="SortieLaboratoire", centre=(1256, 384), taille=(48, 128), libelle="Laboratoire",
                  drapeau=CLE2, message=MSG["labo"], destination="res://scenes/laboratoire.tscn", repere="Depart"),
-            dict(nom="SortieRelique", centre=(640, 150), taille=(128, 44), libelle="Relique", drapeau=CLE3,
+            dict(nom="SortieRelique", centre=(640, 150), taille=(128, 44), libelle="Relique", drapeau=AUTEL,
                  message=MSG["relique"], destination="res://scenes/relique.tscn", repere="Depart"),
             dict(nom="SortieForet", centre=(640, 692), taille=(128, 28), libelle="Forêt", drapeau="",
                  message="", destination="res://scenes/foret.tscn", repere="DepuisDonjon"),
@@ -244,7 +249,8 @@ LIEUX = [
                     ("EtiquetteLaboratoire", "Laboratoire", (1070, 328), 140),
                     ("EtiquetteRelique", "Relique", (570, 96), 140),
                     ("EtiquetteForet", "Sortie", (700, 652), 120)],
-        apercus=[(), (CLE1, CLE2, CLE3)],
+        autel=(640, 400),
+        apercus=[(), ("cle_1_posee", "cle_2_posee", "cle_3_posee", AUTEL)],
     ),
     dict(
         fichier="reservoir", racine="Reservoir", nom_lieu="reservoir", titre="Le réservoir",
@@ -649,6 +655,18 @@ def ecrire_scene(L, sol, murs, coords):
                         "Borne", (0, 0))
         obstacles.append(((b["pos"][0] - 30, b["pos"][1] - 22), (60, 22)))
 
+    if "autel" in L:
+        x, y = L["autel"]
+        zone = sc.forme("CircleShape2D", radius="72.0")
+        sc.noeuds.append(f'[node name="Autel" type="Area2D" parent="."]\nposition = Vector2({x}, {y})\n'
+                         f'script = ExtResource("{sc.res("Script", "res://scripts/autel.gd")}")\n'
+                         f'libelle = "Autel"\ncouleur_texte = {couleur(CLAIR)}\nhauteur_texte = 130.0\n')
+        sc.noeuds.append(f'[node name="Forme" type="CollisionShape2D" parent="Autel"]\nposition = Vector2(0, -10)\n'
+                         f'shape = SubResource("{zone}")\n')
+        for o in sprites_autel():
+            sprite_pied(sc, o, "Autel", o["pied"])
+        obstacles.append(((x - 58, y - 34), (116, 34)))
+
     if "relique" in L:
         r = L["relique"]
         cercle = sc.forme("CircleShape2D", radius="44.0")
@@ -706,7 +724,8 @@ def ecrire_scene(L, sol, murs, coords):
                          f"offset_left = {x}\noffset_top = {y}\noffset_right = {x + largeur}\noffset_bottom = {y + 28}\n"
                          f"theme_override_colors/font_color = {couleur(CLAIR)}\n"
                          f"theme_override_colors/font_outline_color = {couleur(SOMBRE)}\n"
-                         "theme_override_constants/outline_size = 6\ntheme_override_font_sizes/font_size = 18\n"
+                         "theme_override_constants/outline_size = 6\ntheme_override_font_sizes/font_size = 21\n"
+                         'theme_type_variation = &"Titre"\n'
                          f'text = "{texte}"\nhorizontal_alignment = 1\n')
 
     (RACINE / "scenes" / f"{L['fichier']}.tscn").write_text(sc.texte(), encoding="utf-8", newline="\n")
@@ -753,6 +772,11 @@ def ecrire_apercus(L, sol, murs, coords, solides):
             objets.append(eq("Stele", f"{CARTES}/objets/{fichier}.png", b["pos"], ech=2.0, net=True))
         if "relique" in L:
             objets.append(eq("Relique", L["relique"]["sprite"], L["relique"]["pos"]))
+        if "autel" in L:
+            for o in sprites_autel():
+                if vis(o["drapeau"]):
+                    o = dict(o, pied=(L["autel"][0] + o["pied"][0], L["autel"][1] + o["pied"][1]))
+                    objets.append(o)
         objets.append(eq("Mark", f"{SPR}/player/normalized/player_idle_front.png",
                          (L["reperes"]["Depart"][0], L["reperes"]["Depart"][1] - 48 + 64 - 8), nb=4))
         for p in L.get("pnjs", []):

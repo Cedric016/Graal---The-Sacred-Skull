@@ -13,6 +13,11 @@ var direction := "front"
 var invulnerable := 0.0
 
 const SON_BLESSURE := "res://assets/audio/player/status/player_hurt.wav"
+const TEX_CLE := "res://assets/images/sprites/relics/key_complete.png"
+
+## Les clés que Mark porte flottent près de lui (jusqu'à ce qu'il les pose sur l'autel).
+var _cles: Node2D
+var _temps := 0.0
 
 
 func _ready() -> void:
@@ -21,6 +26,30 @@ func _ready() -> void:
 	var zone: Area2D = $ZoneInteraction
 	zone.area_entered.connect(_on_zone_area_entered)
 	zone.area_exited.connect(_on_zone_area_exited)
+	_cles = Node2D.new()
+	_cles.position = Vector2(30, -78)
+	add_child(_cles)
+	GameState.objet_ajoute.connect(_maj_cles.unbind(1))
+	GameState.drapeau_pose.connect(_maj_cles.unbind(1))
+	_maj_cles()
+
+
+func _maj_cles() -> void:
+	for c in _cles.get_children():
+		c.queue_free()
+	var portees := GameState.cles_portees()
+	for i in portees.size():
+		var s := Sprite2D.new()
+		s.texture = load(TEX_CLE)
+		s.scale = Vector2(0.2, 0.2)
+		s.position = Vector2(i * 14, i * -6)
+		_cles.add_child(s)
+
+
+func _process(delta: float) -> void:
+	# les clés flottent doucement
+	_temps += delta
+	_cles.position.y = -78 + sin(_temps * 3.0) * 3.0
 
 
 func _physics_process(delta: float) -> void:

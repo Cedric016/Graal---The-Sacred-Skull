@@ -36,15 +36,18 @@ func _draw() -> void:
 
 func _dessiner_texte(texte: String, position_texte: Vector2) -> void:
 	# Largeur calculée d'après le texte : les noms longs ne sont plus coupés.
-	var police := ThemeDB.fallback_font
-	var largeur := maxf(120.0, police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8.0)
+	var police := Polices.TITRE
+	var largeur := maxf(120.0, police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 8.0)
+	# contour sombre pour rester lisible sur tous les décors
+	draw_string_outline(police, position_texte - Vector2(largeur / 2.0, 0), texte,
+			HORIZONTAL_ALIGNMENT_CENTER, largeur, 19, 5, Color("14161F"))
 	draw_string(police, position_texte - Vector2(largeur / 2.0, 0), texte,
-			HORIZONTAL_ALIGNMENT_CENTER, largeur, 18, couleur_texte)
+			HORIZONTAL_ALIGNMENT_CENTER, largeur, 19, couleur_texte)
 
 
 func _dessiner_invite() -> void:
 	if proche:
 		var y := -hauteur_texte - 32
 		draw_circle(Vector2(0, y), 14, Color("222E76"))
-		draw_string(ThemeDB.fallback_font, Vector2(-14, y + 6), "E",
+		draw_string(Polices.TITRE, Vector2(-14, y + 6), "E",
 				HORIZONTAL_ALIGNMENT_CENTER, 28, 18, Color.WHITE)

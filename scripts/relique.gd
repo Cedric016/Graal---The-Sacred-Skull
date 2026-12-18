@@ -30,7 +30,8 @@ func _ecran_de_fin() -> void:
 	texte.text = "La malédiction du crâne s'est réveillée…\n\nFIN"
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	texte.add_theme_font_size_override("font_size", 48)
+	texte.add_theme_font_override("font", Polices.GOTHIQUE)
+	texte.add_theme_font_size_override("font_size", 56)
 	texte.add_theme_color_override("font_color", Color("F3EFE6"))
 	texte.modulate.a = 0.0
 	couche.add_child(texte)

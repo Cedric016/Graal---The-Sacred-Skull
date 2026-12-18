@@ -137,12 +137,13 @@ func _construire() -> void:
 	_panneau.add_child(boite)
 
 	_label_nom = Label.new()
-	_label_nom.add_theme_font_size_override("font_size", 24)
+	_label_nom.theme_type_variation = &"Titre"
+	_label_nom.add_theme_font_size_override("font_size", 26)
 	_label_nom.add_theme_color_override("font_color", Color("76B729"))
 	boite.add_child(_label_nom)
 
 	_label_texte = Label.new()
-	_label_texte.add_theme_font_size_override("font_size", 26)
+	_label_texte.add_theme_font_size_override("font_size", 29)
 	_label_texte.add_theme_color_override("font_color", Color.WHITE)
 	_label_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label_texte.custom_minimum_size = Vector2(1100, 70)
@@ -150,7 +151,7 @@ func _construire() -> void:
 
 	var aide := Label.new()
 	aide.text = "Appuyez sur E, Espace ou Entrée"
-	aide.add_theme_font_size_override("font_size", 16)
+	aide.add_theme_font_size_override("font_size", 18)
 	aide.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	boite.add_child(aide)

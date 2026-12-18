@@ -59,6 +59,7 @@ func _afficher_resultat(reussi: bool, score: int) -> void:
 	texte.text += "\nScore : " + str(score)
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	texte.theme_type_variation = &"Titre"
 	texte.add_theme_font_size_override("font_size", 56)
 	texte.add_theme_color_override("font_color", Color.WHITE)
 	couche.add_child(texte)

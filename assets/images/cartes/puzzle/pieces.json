@@ -1,0 +1,62 @@
+{
+  "taille": [
+    468,
+    226
+  ],
+  "decalage_halo": [
+    44,
+    200
+  ],
+  "pieces": [
+    {
+      "fichier": "piece_1.png",
+      "centre": [
+        68.5,
+        122.5
+      ]
+    },
+    {
+      "fichier": "piece_2.png",
+      "centre": [
+        158.5,
+        115.0
+      ]
+    },
+    {
+      "fichier": "piece_3.png",
+      "centre": [
+        222.5,
+        106.0
+      ]
+    },
+    {
+      "fichier": "piece_4.png",
+      "centre": [
+        280.0,
+        118.5
+      ]
+    },
+    {
+      "fichier": "piece_5.png",
+      "centre": [
+        378.5,
+        65.0
+      ]
+    },
+    {
+      "fichier": "piece_6.png",
+      "centre": [
+        378.0,
+        161.5
+      ]
+    }
+  ],
+  "faux": [
+    {
+      "fichier": "faux_1.png"
+    },
+    {
+      "fichier": "faux_2.png"
+    }
+  ]
+}

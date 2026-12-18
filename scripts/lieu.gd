@@ -116,7 +116,8 @@ func _creer_hud() -> void:
 	couche.layer = 10
 	add_child(couche)
 	_label_hud = Label.new()
-	_label_hud.position = Vector2(24, 16)
+	_label_hud.position = Vector2(24, 14)
+	_label_hud.theme_type_variation = &"Titre"
 	_label_hud.add_theme_font_size_override("font_size", 22)
 	_label_hud.add_theme_color_override("font_color", couleur_hud)
 	_label_hud.add_theme_color_override("font_outline_color", Color("14161F"))
@@ -130,16 +131,11 @@ func _creer_hud() -> void:
 	couche.add_child(coeurs)
 
 
-## Les trois clés du donjon : une par minijeu réussi.
-const MINIJEUX_CLES := ["explosifs", "armurerie", "laboratoire"]
-
-
 func _maj_hud() -> void:
-	var cles := 0
-	for nom in MINIJEUX_CLES:
-		if GameState.minijeu_reussi(nom):
-			cles += 1
-	var texte := titre + "   |   Clés : " + str(cles) + " / 3"
+	var texte := titre + "   |   Clés sur l'autel : " + str(GameState.cles_posees()) + " / 3"
+	var portees := GameState.cles_portees().size()
+	if portees > 0:
+		texte += "   |   En poche : " + str(portees)
 	var autres := PackedStringArray()
 	for objet in GameState.inventaire:
 		if not objet.begins_with("cle"):

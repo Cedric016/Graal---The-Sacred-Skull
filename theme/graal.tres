@@ -1,0 +1,10 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/static/CormorantGaramond-SemiBold.ttf" id="1_texte"]
+[ext_resource type="FontFile" path="res://fonts/MedievalSharp-Regular.ttf" id="2_titre"]
+
+[resource]
+default_font = ExtResource("1_texte")
+default_font_size = 22
+Titre/base_type = &"Label"
+Titre/fonts/font = ExtResource("2_titre")

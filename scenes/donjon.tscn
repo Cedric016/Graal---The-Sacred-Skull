@@ -11,16 +11,17 @@
 [ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/torch_lit.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/statue_knight.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/images/cartes/objets/pilier.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_empty.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_active.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/key_complete.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/barrel_wood.png" id="15"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/crate_wood.png" id="16"]
-[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/amphora_intact.png" id="17"]
-[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="18"]
-[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="19"]
-[ext_resource type="SpriteFrames" path="res://assets/images/sprites/guardian/gardien_frames.tres" id="20"]
-[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="21"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/barrel_wood.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/crate_wood.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/decorations/amphora_intact.png" id="14"]
+[ext_resource type="Script" path="res://scripts/autel.gd" id="15"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_empty.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/pedestal_active.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/relics/key_complete.png" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="20"]
+[ext_resource type="SpriteFrames" path="res://assets/images/sprites/guardian/gardien_frames.tres" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="22"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0_0"]
 atlas = ExtResource("3")
@@ -87,14 +88,14 @@ animations = [{
 "speed": 8.0
 }]
 
-[sub_resource type="RectangleShape2D" id="Forme_9"]
-size = Vector2(44, 18)
+[sub_resource type="CircleShape2D" id="Forme_9"]
+radius = 72.0
 
 [sub_resource type="RectangleShape2D" id="Forme_10"]
 size = Vector2(44, 18)
 
 [sub_resource type="RectangleShape2D" id="Forme_11"]
-size = Vector2(50, 22)
+size = Vector2(44, 18)
 
 [sub_resource type="RectangleShape2D" id="Forme_12"]
 size = Vector2(50, 22)
@@ -106,7 +107,7 @@ size = Vector2(50, 22)
 size = Vector2(50, 22)
 
 [sub_resource type="RectangleShape2D" id="Forme_15"]
-size = Vector2(116, 34)
+size = Vector2(50, 22)
 
 [sub_resource type="RectangleShape2D" id="Forme_16"]
 size = Vector2(52, 20)
@@ -118,6 +119,9 @@ size = Vector2(52, 20)
 size = Vector2(44, 16)
 
 [sub_resource type="RectangleShape2D" id="Forme_19"]
+size = Vector2(116, 34)
+
+[sub_resource type="RectangleShape2D" id="Forme_20"]
 size = Vector2(44, 18)
 
 [node name="Donjon" type="Node2D"]
@@ -173,7 +177,7 @@ scale = Vector2(2, 2)
 texture = ExtResource("5")
 centered = false
 script = ExtResource("6")
-drapeau = "minijeu_laboratoire_reussi"
+drapeau = "autel_complet"
 visible_si_pose = true
 
 [node name="ReliqueFermee" type="Sprite2D" parent="Carte"]
@@ -182,7 +186,7 @@ scale = Vector2(2, 2)
 texture = ExtResource("7")
 centered = false
 script = ExtResource("6")
-drapeau = "minijeu_laboratoire_reussi"
+drapeau = "autel_complet"
 visible_si_pose = false
 
 [node name="GrilleArmurerie" type="Sprite2D" parent="Carte"]
@@ -280,117 +284,128 @@ texture_filter = 1
 centered = false
 offset = Vector2(-16, -72)
 
-[node name="SocleVide" type="Sprite2D" parent="Decor"]
-texture = ExtResource("12")
-position = Vector2(640, 400)
-centered = false
-offset = Vector2(-65, -120)
-script = ExtResource("6")
-drapeau = "minijeu_laboratoire_reussi"
-visible_si_pose = false
-
-[node name="SocleActif" type="Sprite2D" parent="Decor"]
-texture = ExtResource("13")
-position = Vector2(640, 400)
-centered = false
-offset = Vector2(-68.5, -120)
-script = ExtResource("6")
-drapeau = "minijeu_laboratoire_reussi"
-visible_si_pose = true
-
-[node name="Cle1" type="Sprite2D" parent="Decor"]
-texture = ExtResource("14")
-position = Vector2(604, 401)
-scale = Vector2(0.32, 0.32)
-centered = false
-offset = Vector2(-59.5, -311)
-script = ExtResource("6")
-drapeau = "minijeu_explosifs_reussi"
-visible_si_pose = true
-
-[node name="Cle2" type="Sprite2D" parent="Decor"]
-texture = ExtResource("14")
-position = Vector2(640, 401)
-scale = Vector2(0.32, 0.32)
-centered = false
-offset = Vector2(-59.5, -329.75)
-script = ExtResource("6")
-drapeau = "minijeu_armurerie_reussi"
-visible_si_pose = true
-
-[node name="Cle3" type="Sprite2D" parent="Decor"]
-texture = ExtResource("14")
-position = Vector2(676, 401)
-scale = Vector2(0.32, 0.32)
-centered = false
-offset = Vector2(-59.5, -311)
-script = ExtResource("6")
-drapeau = "minijeu_laboratoire_reussi"
-visible_si_pose = true
-
 [node name="Tonneau" type="Sprite2D" parent="Decor"]
-texture = ExtResource("15")
+texture = ExtResource("12")
 position = Vector2(110, 632)
 centered = false
 offset = Vector2(-42, -92)
 
 [node name="Caisse" type="Sprite2D" parent="Decor"]
-texture = ExtResource("16")
+texture = ExtResource("13")
 position = Vector2(1170, 632)
 centered = false
 offset = Vector2(-38, -79)
 
 [node name="Amphore" type="Sprite2D" parent="Decor"]
-texture = ExtResource("17")
+texture = ExtResource("14")
 position = Vector2(1170, 200)
 centered = false
 offset = Vector2(-29, -79)
+
+[node name="Autel" type="Area2D" parent="."]
+position = Vector2(640, 400)
+script = ExtResource("15")
+libelle = "Autel"
+couleur_texte = Color(0.953, 0.937, 0.902, 1)
+hauteur_texte = 130.0
+
+[node name="Forme" type="CollisionShape2D" parent="Autel"]
+position = Vector2(0, -10)
+shape = SubResource("Forme_9")
+
+[node name="Sprite" type="Sprite2D" parent="Autel"]
+texture = ExtResource("16")
+position = Vector2(0, 0)
+centered = false
+offset = Vector2(-65, -120)
+script = ExtResource("6")
+drapeau = "autel_complet"
+visible_si_pose = false
+
+[node name="SpriteActif" type="Sprite2D" parent="Autel"]
+texture = ExtResource("17")
+position = Vector2(0, 0)
+centered = false
+offset = Vector2(-68.5, -120)
+script = ExtResource("6")
+drapeau = "autel_complet"
+visible_si_pose = true
+
+[node name="Cle1" type="Sprite2D" parent="Autel"]
+texture = ExtResource("18")
+position = Vector2(-36, 1)
+scale = Vector2(0.32, 0.32)
+centered = false
+offset = Vector2(-59.5, -311)
+script = ExtResource("6")
+drapeau = "cle_1_posee"
+visible_si_pose = true
+
+[node name="Cle2" type="Sprite2D" parent="Autel"]
+texture = ExtResource("18")
+position = Vector2(0, 1)
+scale = Vector2(0.32, 0.32)
+centered = false
+offset = Vector2(-59.5, -329.75)
+script = ExtResource("6")
+drapeau = "cle_2_posee"
+visible_si_pose = true
+
+[node name="Cle3" type="Sprite2D" parent="Autel"]
+texture = ExtResource("18")
+position = Vector2(36, 1)
+scale = Vector2(0.32, 0.32)
+centered = false
+offset = Vector2(-59.5, -311)
+script = ExtResource("6")
+drapeau = "cle_3_posee"
+visible_si_pose = true
 
 [node name="Obstacles" type="StaticBody2D" parent="."]
 
 [node name="Forme1" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(520, 169)
-shape = SubResource("Forme_9")
+shape = SubResource("Forme_10")
 
 [node name="Forme2" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(760, 169)
-shape = SubResource("Forme_10")
+shape = SubResource("Forme_11")
 
 [node name="Forme3" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(352, 289)
-shape = SubResource("Forme_11")
+shape = SubResource("Forme_12")
 
 [node name="Forme4" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(928, 289)
-shape = SubResource("Forme_12")
+shape = SubResource("Forme_13")
 
 [node name="Forme5" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(352, 549)
-shape = SubResource("Forme_13")
+shape = SubResource("Forme_14")
 
 [node name="Forme6" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(928, 549)
-shape = SubResource("Forme_14")
-
-[node name="Forme7" type="CollisionShape2D" parent="Obstacles"]
-position = Vector2(640, 383)
 shape = SubResource("Forme_15")
 
-[node name="Forme8" type="CollisionShape2D" parent="Obstacles"]
+[node name="Forme7" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(110, 622)
 shape = SubResource("Forme_16")
 
-[node name="Forme9" type="CollisionShape2D" parent="Obstacles"]
+[node name="Forme8" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(1170, 622)
 shape = SubResource("Forme_17")
 
-[node name="Forme10" type="CollisionShape2D" parent="Obstacles"]
+[node name="Forme9" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(1170, 192)
 shape = SubResource("Forme_18")
 
+[node name="Forme10" type="CollisionShape2D" parent="Obstacles"]
+position = Vector2(640, 383)
+shape = SubResource("Forme_19")
+
 [node name="Forme11" type="CollisionShape2D" parent="Obstacles"]
 position = Vector2(520, 599)
-shape = SubResource("Forme_19")
+shape = SubResource("Forme_20")
 
 [node name="Depart" type="Marker2D" parent="."]
 position = Vector2(640, 610)
@@ -410,7 +425,7 @@ position = Vector2(640, 230)
 [node name="DepuisForet" type="Marker2D" parent="."]
 position = Vector2(640, 600)
 
-[node name="SortieReservoir" parent="." instance=ExtResource("18")]
+[node name="SortieReservoir" parent="." instance=ExtResource("19")]
 position = Vector2(24, 256)
 destination = "res://scenes/reservoir.tscn"
 point_arrivee = "Depart"
@@ -418,7 +433,7 @@ libelle = "Réservoir"
 taille = Vector2(48, 128)
 dessiner_zone = false
 
-[node name="SortieArmurerie" parent="." instance=ExtResource("18")]
+[node name="SortieArmurerie" parent="." instance=ExtResource("19")]
 position = Vector2(24, 512)
 destination = "res://scenes/armurerie.tscn"
 point_arrivee = "Depart"
@@ -428,7 +443,7 @@ dessiner_zone = false
 drapeau_requis = "minijeu_explosifs_reussi"
 message_bloque = "La grille de l'armurerie est verrouillée. Il faut la clé du réservoir."
 
-[node name="SortieLaboratoire" parent="." instance=ExtResource("18")]
+[node name="SortieLaboratoire" parent="." instance=ExtResource("19")]
 position = Vector2(1256, 384)
 destination = "res://scenes/laboratoire.tscn"
 point_arrivee = "Depart"
@@ -438,17 +453,17 @@ dessiner_zone = false
 drapeau_requis = "minijeu_armurerie_reussi"
 message_bloque = "La grille du laboratoire est verrouillée. Il faut d'abord réussir l'armurerie."
 
-[node name="SortieRelique" parent="." instance=ExtResource("18")]
+[node name="SortieRelique" parent="." instance=ExtResource("19")]
 position = Vector2(640, 150)
 destination = "res://scenes/relique.tscn"
 point_arrivee = "Depart"
 libelle = "Relique"
 taille = Vector2(128, 44)
 dessiner_zone = false
-drapeau_requis = "minijeu_laboratoire_reussi"
-message_bloque = "La grille de la relique a trois serrures. Il te manque des clés."
+drapeau_requis = "autel_complet"
+message_bloque = "La grille de la relique est scellée. Dépose les trois clés sur l'autel pour l'ouvrir."
 
-[node name="SortieForet" parent="." instance=ExtResource("18")]
+[node name="SortieForet" parent="." instance=ExtResource("19")]
 position = Vector2(640, 692)
 destination = "res://scenes/foret.tscn"
 point_arrivee = "DepuisDonjon"
@@ -456,7 +471,7 @@ libelle = "Forêt"
 taille = Vector2(128, 28)
 dessiner_zone = false
 
-[node name="Gardien" parent="." instance=ExtResource("19")]
+[node name="Gardien" parent="." instance=ExtResource("20")]
 position = Vector2(520, 600)
 nom_affiche = "Le gardien"
 dialogue_id = "gardien_accueil"
@@ -467,11 +482,11 @@ drapeau_apres = "vu_gardien"
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Gardien"]
 position = Vector2(0, -56)
-sprite_frames = ExtResource("20")
+sprite_frames = ExtResource("21")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="Joueur" parent="." instance=ExtResource("21")]
+[node name="Joueur" parent="." instance=ExtResource("22")]
 position = Vector2(640, 610)
 
 [node name="Etiquettes" type="Node2D" parent="."]
@@ -485,7 +500,8 @@ offset_bottom = 228
 theme_override_colors/font_color = Color(0.953, 0.937, 0.902, 1)
 theme_override_colors/font_outline_color = Color(0.078, 0.086, 0.122, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
+theme_type_variation = &"Titre"
 text = "Réservoir"
 horizontal_alignment = 1
 
@@ -497,7 +513,8 @@ offset_bottom = 484
 theme_override_colors/font_color = Color(0.953, 0.937, 0.902, 1)
 theme_override_colors/font_outline_color = Color(0.078, 0.086, 0.122, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
+theme_type_variation = &"Titre"
 text = "Armurerie"
 horizontal_alignment = 1
 
@@ -509,7 +526,8 @@ offset_bottom = 356
 theme_override_colors/font_color = Color(0.953, 0.937, 0.902, 1)
 theme_override_colors/font_outline_color = Color(0.078, 0.086, 0.122, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
+theme_type_variation = &"Titre"
 text = "Laboratoire"
 horizontal_alignment = 1
 
@@ -521,7 +539,8 @@ offset_bottom = 124
 theme_override_colors/font_color = Color(0.953, 0.937, 0.902, 1)
 theme_override_colors/font_outline_color = Color(0.078, 0.086, 0.122, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
+theme_type_variation = &"Titre"
 text = "Relique"
 horizontal_alignment = 1
 
@@ -533,6 +552,7 @@ offset_bottom = 680
 theme_override_colors/font_color = Color(0.953, 0.937, 0.902, 1)
 theme_override_colors/font_outline_color = Color(0.078, 0.086, 0.122, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
+theme_type_variation = &"Titre"
 text = "Sortie"
 horizontal_alignment = 1

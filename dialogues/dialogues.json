@@ -117,9 +117,9 @@
   "reservoir_reussi": {
     "nom": "Narrateur",
     "lignes": [
-      "Les mèches s'éteignent sous les boîtes. Au fond d'un réservoir, quelque chose brille : la première clé !"
-    ],
-    "donne_objet": "Clé 1"
+      "Les mèches s'éteignent sous les boîtes. Au fond d'un réservoir, quelque chose brille : la première clé !",
+      "Tu emportes la clé avec toi. Il faudra la déposer sur l'autel, au centre de la grande salle."
+    ]
   },
   "armurerie_arrivee": {
     "nom": "Narrateur",
@@ -131,24 +131,24 @@
   "armurerie_reussi": {
     "nom": "Narrateur",
     "lignes": [
-      "Les arbalètes se taisent enfin. Un déclic : un coffre s'ouvre au pied de la stèle. La deuxième clé est à toi."
-    ],
-    "donne_objet": "Clé 2"
+      "Les arbalètes se taisent enfin. Un déclic : un coffre s'ouvre au pied de la stèle. La deuxième clé est à toi.",
+      "Tu emportes la clé avec toi. Il faudra la déposer sur l'autel, au centre de la grande salle."
+    ]
   },
   "labo_arrivee": {
     "nom": "Narrateur",
     "lignes": [
       "Une lueur verte baigne les fioles. Sur la table, une clé d'or est brisée en morceaux.",
-      "Retrouve les bons fragments parmi les faux. Attention : seuls ceux en or appartiennent à la clé.",
+      "Il faudra la réassembler, morceau par morceau. Attention : des fragments de fer rouillé se cachent parmi eux.",
       "Une stèle se dresse au fond de la salle. Touche-la quand tu es prêt."
     ]
   },
   "labo_reussi": {
     "nom": "Narrateur",
     "lignes": [
-      "Les fragments fusionnent dans un éclair vert. La troisième clé est complète !"
-    ],
-    "donne_objet": "Clé 3"
+      "Les fragments fusionnent dans un éclair vert. La troisième clé est complète !",
+      "Tu emportes la clé avec toi. Il faudra la déposer sur l'autel, au centre de la grande salle."
+    ]
   },
   "relique_arrivee": {
     "nom": "Narrateur",
@@ -217,7 +217,35 @@
     "nom": "La stèle",
     "lignes": [
       "Sur la stèle est gravée une clé brisée en morceaux.",
-      "Clique sur les fragments d'or pour reconstituer la clé. Les faux fragments sont piégés : chaque erreur te coûte un cœur."
+      "Saisis les morceaux d'or avec le clic gauche et pose-les sur l'empreinte de la clé.",
+      "Certains sont à l'envers : tourne-les avec le clic droit ou la molette. Un morceau bien placé s'emboîte tout seul.",
+      "Les fragments en fer rouillé sont piégés : en poser un sur la clé te coûte un cœur."
+    ]
+  },
+  "autel_vide": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Un autel de pierre, creusé de trois empreintes en forme de clé.",
+      "Les clés du réservoir, de l'armurerie et du laboratoire doivent y être déposées."
+    ]
+  },
+  "autel_pose": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Tu déposes la clé sur l'autel. Elle s'enfonce dans son empreinte avec un déclic."
+    ]
+  },
+  "autel_complet": {
+    "nom": "Narrateur",
+    "lignes": [
+      "La dernière clé s'enfonce dans l'autel. Les trois clés s'illuminent ensemble...",
+      "Un grondement traverse le donjon : la grille de la relique se lève !"
+    ]
+  },
+  "autel_fini": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Les trois clés brillent sur l'autel. La grille de la relique est ouverte."
     ]
   },
   "partie_perdue": {

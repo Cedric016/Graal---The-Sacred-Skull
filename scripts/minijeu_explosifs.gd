@@ -499,7 +499,10 @@ func _label(texte: String, pos: Vector2, taille: int) -> Label:
 	var l := Label.new()
 	l.text = texte
 	l.position = pos
-	l.add_theme_font_size_override("font_size", taille)
+	# Cormorant Garamond (thème du projet) est plus petite à taille égale : +3
+	l.add_theme_font_size_override("font_size", taille + 3)
+	if taille >= 20:
+		l.theme_type_variation = &"Titre"   # titres et annonces en MedievalSharp
 	l.add_theme_color_override("font_color", Color("f3efe6"))
 	l.add_theme_color_override("font_outline_color", Color("14161f"))
 	l.add_theme_constant_override("outline_size", 6)

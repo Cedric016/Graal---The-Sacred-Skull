@@ -11,6 +11,8 @@ signal vies_changees(vies: int)
 const VIES_MAX := 3
 ## Scène où l'aventure (re)commence.
 const SCENE_DEPART := "res://scenes/foret.tscn"
+## Les trois minijeux qui donnent une clé, dans l'ordre (clé 1, 2, 3).
+const MINIJEUX_CLES := ["explosifs", "armurerie", "laboratoire"]
 
 ## Drapeaux : petites informations vrai/faux (ex. "parle_rado").
 var drapeaux: Dictionary = {}
@@ -67,6 +69,10 @@ func enregistrer_minijeu(nom: String, reussi: bool, score: int) -> void:
 	var deja_reussi := minijeu_reussi(nom)
 	minijeux[nom] = {"reussi": reussi or deja_reussi, "score": score}
 	if reussi:
+		# Mark emporte la clé du minijeu (objet « cle_N ») : il la posera sur l'autel.
+		var n := MINIJEUX_CLES.find(nom)
+		if n >= 0:
+			ajouter_objet("cle_%d" % (n + 1))
 		poser_drapeau(drapeau_minijeu(nom))
 
 
@@ -82,6 +88,26 @@ func minijeu_reussi(nom: String) -> bool:
 
 func drapeau_minijeu(nom: String) -> String:
 	return "minijeu_" + nom + "_reussi"
+
+
+# --- Clés ------------------------------------------------------------------------
+
+## Numéros (1 à 3) des clés que Mark porte sur lui (obtenues, pas encore posées).
+func cles_portees() -> Array[int]:
+	var out: Array[int] = []
+	for n in range(1, MINIJEUX_CLES.size() + 1):
+		if a_objet("cle_%d" % n) and not a_drapeau("cle_%d_posee" % n):
+			out.append(n)
+	return out
+
+
+## Nombre de clés déjà posées sur l'autel de la grande salle.
+func cles_posees() -> int:
+	var total := 0
+	for n in range(1, MINIJEUX_CLES.size() + 1):
+		if a_drapeau("cle_%d_posee" % n):
+			total += 1
+	return total
 
 
 # --- Points de vie -----------------------------------------------------------

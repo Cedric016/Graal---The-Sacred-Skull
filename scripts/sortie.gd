@@ -45,5 +45,5 @@ func _draw() -> void:
 	var rect := Rect2(-taille / 2.0, taille)
 	draw_rect(rect, Color(0.13, 0.18, 0.46, 0.18))
 	draw_rect(rect, Color("222E76"), false, 3.0)
-	draw_string(ThemeDB.fallback_font, Vector2(-taille.x / 2.0, 8), libelle,
+	draw_string(Polices.TITRE, Vector2(-taille.x / 2.0, 8), libelle,
 			HORIZONTAL_ALIGNMENT_CENTER, taille.x, 24, Color("222E76"))
