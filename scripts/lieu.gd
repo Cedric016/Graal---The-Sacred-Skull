@@ -21,7 +21,11 @@ extends Node2D
 @export var dialogue_arrivee := ""
 @export_file("*.tscn") var minijeu_scene := ""
 @export var minijeu_nom := ""
+## Dialogue joué au retour dans le lieu, une seule fois, quand le minijeu est réussi.
+@export var dialogue_reussite := ""
 @export var taille_ecran := Vector2(1280, 720)
+## Couleur du texte en haut à gauche (claire sur un décor sombre).
+@export var couleur_hud := Color("222E76")
 
 var _label_hud: Label
 
@@ -34,6 +38,7 @@ func _ready() -> void:
 	if has_node("Borne"):
 		get_node("Borne").active.connect(lancer_minijeu)
 	GameState.objet_ajoute.connect(_on_objet_ajoute)
+	GameState.drapeau_pose.connect(_on_objet_ajoute)
 	_sequence_arrivee()
 
 
@@ -47,6 +52,10 @@ func _sequence_arrivee() -> void:
 		await Dialogue.jouer(dialogue_arrivee)
 	if minijeu_scene != "" and not GameState.minijeu_tente(minijeu_nom):
 		lancer_minijeu()
+	elif dialogue_reussite != "" and GameState.minijeu_reussi(minijeu_nom) \
+			and not GameState.a_drapeau("vu_reussite_" + nom_lieu):
+		GameState.poser_drapeau("vu_reussite_" + nom_lieu)
+		await Dialogue.jouer(dialogue_reussite)
 
 
 ## Lance le minijeu du lieu (appelée à l'arrivée ou par la borne).
@@ -103,16 +112,29 @@ func _creer_hud() -> void:
 	_label_hud = Label.new()
 	_label_hud.position = Vector2(24, 16)
 	_label_hud.add_theme_font_size_override("font_size", 22)
-	_label_hud.add_theme_color_override("font_color", Color("222E76"))
+	_label_hud.add_theme_color_override("font_color", couleur_hud)
+	_label_hud.add_theme_color_override("font_outline_color", Color("14161F"))
+	_label_hud.add_theme_constant_override("outline_size", 6)
 	couche.add_child(_label_hud)
 	_maj_hud()
 
 
+## Les trois clés du donjon : une par minijeu réussi.
+const MINIJEUX_CLES := ["explosifs", "armurerie", "laboratoire"]
+
+
 func _maj_hud() -> void:
-	var objets := ", ".join(PackedStringArray(GameState.inventaire))
-	var texte := titre
-	if objets != "":
-		texte += "   |   Objets : " + objets
+	var cles := 0
+	for nom in MINIJEUX_CLES:
+		if GameState.minijeu_reussi(nom):
+			cles += 1
+	var texte := titre + "   |   Clés : " + str(cles) + " / 3"
+	var autres := PackedStringArray()
+	for objet in GameState.inventaire:
+		if not objet.begins_with("cle"):
+			autres.append(objet)
+	if not autres.is_empty():
+		texte += "   |   Objets : " + ", ".join(autres)
 	_label_hud.text = texte
 
 

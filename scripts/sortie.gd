@@ -13,6 +13,8 @@ extends Area2D
 @export var drapeau_requis := ""
 @export var message_bloque := "Ce passage est fermé pour le moment."
 @export var taille := Vector2(160, 160)
+## Dessine le rectangle et le libellé (utile en prototype ; à couper sur un vrai décor).
+@export var dessiner_zone := true
 
 
 func _ready() -> void:
@@ -38,6 +40,8 @@ func _on_body_entered(corps: Node2D) -> void:
 
 
 func _draw() -> void:
+	if not dessiner_zone:
+		return
 	var rect := Rect2(-taille / 2.0, taille)
 	draw_rect(rect, Color(0.13, 0.18, 0.46, 0.18))
 	draw_rect(rect, Color("222E76"), false, 3.0)

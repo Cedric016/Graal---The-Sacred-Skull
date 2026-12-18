@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7ernh5fbckc6"
-valid=false
+uid="uid://b5seqq2ey853t"
+path="res://.godot/imported/dungeon_overview.png-6167045213ad3e737532d3dd19b20227.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/images/maps/dungeon_overview.png"
+dest_files=["res://.godot/imported/dungeon_overview.png-6167045213ad3e737532d3dd19b20227.ctex"]
 
 [params]
 

@@ -1,72 +1,79 @@
 {
-  "carte_intro": {
+  "intro": {
     "nom": "Narrateur",
     "lignes": [
-      "Bienvenue ! Trois lieux t'attendent : le marché, la rivière et la colline.",
-      "Déplace-toi avec les flèches ou ZQSD. Appuie sur E pour parler ou agir.",
-      "Commence par le marché."
+      "Mark pénètre enfin dans le donjon. Quelque part ici repose la relique qui exauce les vœux.",
+      "La grande porte du fond a trois serrures : trouve les trois clés, une dans chaque salle. Commence par le réservoir, à gauche.",
+      "Attention aux pics qui jaillissent du sol : tu n'as que trois vies. Flèches ou ZQSD pour bouger, E pour parler ou agir."
     ]
   },
-  "marche_arrivee": {
-    "nom": "Narrateur",
+  "gardien_accueil": {
+    "nom": "Le gardien",
     "lignes": [
-      "Le marché est en pleine effervescence.",
-      "Rado semble avoir besoin d'aide pour trier sa marchandise."
-    ]
-  },
-  "marche_rado": {
-    "nom": "Rado",
-    "lignes": [
-      "Bonjour ! Mes paniers sont tous mélangés.",
-      "Va voir la borne « Défi » : trie les fruits mûrs à gauche, les abîmés à droite."
-    ]
-  },
-  "marche_rado_apres": {
-    "nom": "Rado",
-    "lignes": [
-      "Merci, tu m'as sauvé la matinée !",
-      "Prends cette clé de bois. Elle ouvrira le chemin de la rivière."
+      "Halte, voyageur. Peu de ceux qui sont entrés ici en sont ressortis.",
+      "Le réservoir, l'armurerie, puis le laboratoire : chaque salle garde une clé, et chaque clé ouvre la suivante.",
+      "Pose les trois clés sur le socle devant la relique… si tu oses vraiment la réveiller."
     ],
-    "donne_objet": "Clé de bois"
+    "pose_drapeau": "parle_gardien"
   },
-  "riviere_arrivee": {
+  "reservoir_arrivee": {
     "nom": "Narrateur",
     "lignes": [
-      "L'eau coule doucement. Soa pêche sur la berge."
+      "Le réservoir. L'eau ruisselle des murs… et des explosifs sont reliés aux cuves !",
+      "Couvre chaque réservoir avec une caisse avant la fin du compte à rebours."
     ]
   },
-  "riviere_soa": {
-    "nom": "Soa",
-    "lignes": [
-      "Les poissons ne mordent plus. Peux-tu m'aider à trier mes prises ?"
-    ]
-  },
-  "riviere_soa_apres": {
-    "nom": "Soa",
-    "lignes": [
-      "Bravo ! Voici une plume de héron, un porte-bonheur.",
-      "Tojo t'attend en haut de la colline."
-    ],
-    "donne_objet": "Plume de héron"
-  },
-  "colline_arrivee": {
+  "reservoir_reussi": {
     "nom": "Narrateur",
     "lignes": [
-      "Le vent souffle fort au sommet. Tojo regarde l'horizon."
+      "Les explosifs sont neutralisés. Une première clé brille sur le socle : l'armurerie t'est ouverte."
     ]
   },
-  "colline_tojo": {
-    "nom": "Tojo",
+  "armurerie_arrivee": {
+    "nom": "Narrateur",
     "lignes": [
-      "Tu as fait un long chemin. Un dernier défi, et l'histoire est complète."
+      "L'armurerie. Les arbalètes murales se réveillent à ton passage.",
+      "Esquive les projectiles et ramasse dix pièces pour obtenir la deuxième clé."
     ]
   },
-  "colline_tojo_apres": {
-    "nom": "Tojo",
+  "armurerie_reussi": {
+    "nom": "Narrateur",
     "lignes": [
-      "Tu as réuni tous les indices.",
-      "Voici la fin de cet exemple. À vous d'écrire la vraie histoire !"
-    ],
-    "pose_drapeau": "fin_jeu"
+      "Les arbalètes se taisent. Avec la deuxième clé, la voie du laboratoire est libre."
+    ]
+  },
+  "labo_arrivee": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Le laboratoire. Une lueur verte s'échappe des fioles.",
+      "La dernière clé a été brisée. Choisis les bons fragments pour la reconstituer."
+    ]
+  },
+  "labo_reussi": {
+    "nom": "Narrateur",
+    "lignes": [
+      "La clé est complète ! Les trois serrures de la relique t'attendent."
+    ]
+  },
+  "relique_porte": {
+    "nom": "Le gardien",
+    "lignes": [
+      "Tu as réuni les trois clés… Personne n'était allé aussi loin.",
+      "Le crâne du roi est devant toi. Mais souviens-toi : chaque vœu a un prix."
+    ]
+  },
+  "fin_malediction": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Mark soulève le crâne couronné. Ses orbites s'illuminent d'une lueur violette.",
+      "Un rire grave résonne dans tout le donjon. La relique n'exauce pas les vœux : elle les dévore.",
+      "La malédiction du Graal s'est réveillée… et Mark en est désormais le gardien."
+    ]
+  },
+  "partie_perdue": {
+    "nom": "Narrateur",
+    "lignes": [
+      "Tu n'as plus de vies… Le donjon garde ses secrets. Recommence !"
+    ]
   }
 }

@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp0kfn1jss5yj"
-valid=false
+uid="uid://dy15xjmxx0aav"
+path="res://.godot/imported/armory_room.png-5b165312db199ab5506465a80e04a912.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/images/maps/rooms/armory_room.png"
+dest_files=["res://.godot/imported/armory_room.png-5b165312db199ab5506465a80e04a912.ctex"]
 
 [params]
 

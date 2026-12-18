@@ -22,9 +22,13 @@ func interagir() -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 22, couleur)
-	draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color("222E76"), 3.0)
-	draw_circle(Vector2(-7, -5), 3, Color("222E76"))
-	draw_circle(Vector2(7, -5), 3, Color("222E76"))
-	_dessiner_texte(nom_affiche, Vector2(0, -34))
+	# Avec un enfant « Sprite » (AnimatedSprite2D), on ne dessine pas le rond.
+	if not has_node("Sprite"):
+		draw_circle(Vector2.ZERO, 22, couleur)
+		draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color("222E76"), 3.0)
+		draw_circle(Vector2(-7, -5), 3, Color("222E76"))
+		draw_circle(Vector2(7, -5), 3, Color("222E76"))
+		_dessiner_texte(nom_affiche, Vector2(0, -34))
+	else:
+		_dessiner_texte(nom_affiche, Vector2(0, -100))
 	_dessiner_invite()

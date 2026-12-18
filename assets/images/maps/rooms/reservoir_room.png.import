@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crlhjgyhs4h4b"
-valid=false
+uid="uid://7rkys268ac2g"
+path="res://.godot/imported/reservoir_room.png-7076339c2579b219fc2037183851b89f.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/images/maps/rooms/reservoir_room.png"
+dest_files=["res://.godot/imported/reservoir_room.png-7076339c2579b219fc2037183851b89f.ctex"]
 
 [params]
 

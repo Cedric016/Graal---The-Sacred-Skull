@@ -1,0 +1,13 @@
+GRAAL - Crédits des ressources externes
+=======================================
+
+Graphismes
+----------
+"16x16 DungeonTileset II" v1.7 par 0x72
+https://0x72.itch.io/dungeontileset-ii
+Licence : CC0 1.0 (domaine public, crédit non obligatoire)
+Utilisé pour : le gardien (chevalier) uniquement.
+
+Les tuiles et objets des salles (assets/images/cartes/) sont dessinés par
+programme pour le projet (tools/dessiner_tuiles.py) : aucune licence externe.
+Fichiers : assets/images/donjon/objets/

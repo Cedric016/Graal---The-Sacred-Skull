@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4wjrwog2loy1"
-valid=false
+uid="uid://dkal3n37w3fk4"
+path="res://.godot/imported/laboratory_room.png-480b6adea6ebde886c1f33f950d017fa.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/images/maps/rooms/laboratory_room.png"
+dest_files=["res://.godot/imported/laboratory_room.png-480b6adea6ebde886c1f33f950d017fa.ctex"]
 
 [params]
 
