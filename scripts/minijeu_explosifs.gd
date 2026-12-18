@@ -7,14 +7,16 @@ extends Minijeu
 ##   - il ne peut ni tirer une caisse, ni en pousser deux à la fois ;
 ##   - quand chaque bombe est couverte par une caisse, le niveau est réussi.
 ## Touches : R = recommencer le niveau, Retour arrière (ou U) = annuler le dernier coup.
-## La mèche brûle pendant toute la partie : si elle arrive au bout, c'est raté.
+## Chaque niveau a sa mèche de 20 secondes. Si elle arrive au bout : BOUM, Mark perd
+## un cœur et le niveau recommence avec une mèche neuve (à 0 cœur : game over).
+## R remet les caisses en place mais ne rallume pas la mèche.
 ##
 ## Pour tester seul : ouvrir scenes/minijeux/minijeu_explosifs.tscn et lancer avec F6.
 
-## Durée totale de la mèche, pour les 3 niveaux (en secondes).
-@export var duree_secondes := 240.0
+## Durée de la mèche pour chaque niveau (en secondes).
+@export var duree_niveau := 20.0
 ## En dessous de ce temps, la mèche devient rouge et clignote.
-@export var seuil_alerte := 30.0
+@export var seuil_alerte := 6.0
 
 ## Légende : # mur · espace sol · $ caisse · . bombe · * caisse sur bombe · @ Mark · + Mark sur bombe
 ## Les 3 niveaux ont été vérifiés avec un solveur (12, 28 et 35 coups minimum).
@@ -75,6 +77,7 @@ const SON_MORT := "res://assets/audio/player/status/player_death.wav"
 
 var niveau := 0
 var temps_restant := 0.0
+var bonus_temps := 0     # secondes restantes cumulées sur les niveaux réussis (score)
 var coups := 0
 var coups_total := 0
 var actif := false
@@ -97,6 +100,7 @@ var label_coups: Label
 var label_annonce: Label
 var meche_fond: ColorRect
 var meche: ColorRect
+var label_meche: Label
 var etincelle: ColorRect
 var flash: ColorRect
 
@@ -105,7 +109,6 @@ func _ready() -> void:
 	if nom_minijeu == "minijeu":
 		nom_minijeu = "explosifs"
 	RenderingServer.set_default_clear_color(Color("1b1410"))
-	temps_restant = duree_secondes
 	_creer_hud()
 	_charger_niveau(0)
 	_lancer_musique()
@@ -113,8 +116,11 @@ func _ready() -> void:
 
 # --- Construction ---------------------------------------------------------------
 
-func _charger_niveau(index: int) -> void:
+## nouvelle_meche : faux quand le joueur recommence le niveau (R) : le temps continue.
+func _charger_niveau(index: int, nouvelle_meche := true) -> void:
 	niveau = index
+	if nouvelle_meche:
+		temps_restant = duree_niveau
 	coups = 0
 	historique.clear()
 	murs.clear()
@@ -266,7 +272,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var touche: Key = cle.physical_keycode
 	if touche == KEY_R and not cle.echo:
-		_charger_niveau(niveau)
+		_charger_niveau(niveau, false)
 		return
 	if touche == KEY_BACKSPACE or touche == KEY_U:
 		_annuler()
@@ -397,6 +403,7 @@ func _niveau_reussi() -> void:
 	actif = false
 	mark.play("idle_front")
 	_jouer_son(SON_NIVEAU)
+	bonus_temps += int(maxf(0.0, temps_restant))
 	if niveau + 1 < NIVEAUX.size():
 		await _annoncer("Niveau réussi !", Color("9be37a"))
 		_charger_niveau(niveau + 1)
@@ -410,16 +417,32 @@ func _explosion() -> void:
 	actif = false
 	temps_restant = 0.0
 	_maj_meche()
-	GameState.perdre_vie()   # l'explosion coûte un cœur (à 0, l'aventure recommence)
+	GameState.perdre_vie()   # l'explosion coûte un cœur (à 0 : game over)
+	_jouer_son(SON_ECHEC)
+	flash.color = Color(1.0, 0.55, 0.15, 0.85)
+	create_tween().tween_property(flash, "color:a", 0.0, 0.6)
+	var base := plateau.position
+	var t := create_tween()
+	for decalage in [Vector2(-12, 7), Vector2(11, -8), Vector2(-7, -5), Vector2(6, 6), Vector2.ZERO]:
+		t.tween_property(plateau, "position", base + decalage, 0.05)
 	if GameState.vies <= 0:
 		_jouer_son(SON_MORT)  # Mark meurt : son de mort
 		AnimationMort.jouer(mark)   # il chancelle et s'effondre (animation_mort.gd)
-	_finir(false)
+		_finir(false)
+		return
+	# Il reste des cœurs : le niveau recommence avec une mèche neuve
+	mark.self_modulate = Color(1, 0.35, 0.35)
+	create_tween().tween_property(mark, "self_modulate", Color.WHITE, 0.5)
+	await _annoncer("BOUM ! Tu perds un cœur…", Color("ff9a4a"))
+	if GameState.fin_de_partie:
+		return
+	await _annoncer("Niveau %d : la mèche est rallumée" % (niveau + 1), Color("f3efe6"))
+	_charger_niveau(niveau)
 
 
 func _finir(reussi: bool) -> void:
 	actif = false
-	var score := int(max(0.0, temps_restant)) * 10 + (niveau + (1 if reussi else 0)) * 100
+	var score := bonus_temps * 10 + (niveau + (1 if reussi else 0)) * 100
 	if reussi:
 		GameState.ajouter_objet("cle_1")
 		_jouer_son(SON_VICTOIRE)
@@ -427,13 +450,6 @@ func _finir(reussi: bool) -> void:
 		create_tween().tween_property(flash, "color:a", 0.0, 0.5)
 		await _annoncer("Toutes les bombes sont couvertes !", Color("9be37a"))
 	else:
-		_jouer_son(SON_ECHEC)
-		flash.color = Color(1.0, 0.55, 0.15, 0.85)
-		create_tween().tween_property(flash, "color:a", 0.0, 0.6)
-		var base := plateau.position
-		var t := create_tween()
-		for decalage in [Vector2(-12, 7), Vector2(11, -8), Vector2(-7, -5), Vector2(6, 6), Vector2.ZERO]:
-			t.tween_property(plateau, "position", base + decalage, 0.05)
 		await _annoncer("BOUM ! La mèche est arrivée au bout…", Color("ff9a4a"))
 	terminer(reussi, score)
 
@@ -461,14 +477,18 @@ func _creer_hud() -> void:
 	couche.add_child(label_coups)
 
 	var coeurs := CoeursHud.new()
-	coeurs.position = Vector2(560, 16)
+	coeurs.position = Vector2(1280 - 24 - GameState.VIES_MAX * 38, 16)
 	couche.add_child(coeurs)
 
-	couche.add_child(_label("Mèche", Vector2(760, 8), 17))
+	couche.add_child(_label("Mèche", Vector2(700, 8), 17))
+	label_meche = _label("", Vector2(1000, 8), 17)
+	label_meche.size = Vector2(100, 24)
+	label_meche.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	couche.add_child(label_meche)
 	meche_fond = ColorRect.new()
 	meche_fond.color = Color(0.2, 0.15, 0.12)
-	meche_fond.position = Vector2(760, 36)
-	meche_fond.size = Vector2(490, 10)
+	meche_fond.position = Vector2(700, 36)
+	meche_fond.size = Vector2(400, 10)
 	couche.add_child(meche_fond)
 	meche = ColorRect.new()
 	meche.color = Color("c9a13b")
@@ -522,11 +542,13 @@ func _maj_hud() -> void:
 
 
 func _maj_meche() -> void:
-	var ratio := clampf(temps_restant / duree_secondes, 0.0, 1.0)
+	var ratio := clampf(temps_restant / duree_niveau, 0.0, 1.0)
 	meche.size.x = meche_fond.size.x * ratio
 	etincelle.position = meche.position + Vector2(meche.size.x - 6, -1)
 	var alerte := temps_restant <= seuil_alerte
 	meche.color = Color("d9452f") if alerte else Color("c9a13b")
+	label_meche.text = "%d s" % ceili(maxf(0.0, temps_restant))
+	label_meche.add_theme_color_override("font_color", Color("ff7a5c") if alerte else Color("f3efe6"))
 	# L'étincelle crépite (et clignote plus vite quand il reste peu de temps)
 	var vitesse := 16.0 if alerte else 8.0
 	etincelle.modulate.a = 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 1000.0 * vitesse))

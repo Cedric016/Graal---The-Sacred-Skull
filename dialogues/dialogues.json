@@ -200,8 +200,9 @@
     "lignes": [
       "Les runes de la stèle s'illuminent : « Couvre la poudre, ou la poudre te couvrira. »",
       "Déplace-toi case par case avec les flèches ou ZQSD. Marche contre une caisse pour la pousser.",
-      "Pousse une caisse sur chaque baril de poudre. Trois salles à résoudre avant que la mèche n'arrive au bout.",
-      "R recommence la salle, Retour arrière annule ton dernier pas. Si la mèche arrive au bout, tu perds un cœur."
+      "Pousse une caisse sur chaque baril de poudre. Trois salles à résoudre, et chacune a sa mèche : 20 secondes.",
+      "R remet les caisses en place (sans rallumer la mèche), Retour arrière annule ton dernier pas.",
+      "Si la mèche arrive au bout : BOUM, tu perds un cœur et la salle recommence."
     ]
   },
   "armurerie_regles": {
@@ -219,7 +220,8 @@
       "Sur la stèle est gravée une clé brisée en morceaux.",
       "Saisis les morceaux d'or avec le clic gauche et pose-les sur l'empreinte de la clé.",
       "Certains sont à l'envers : tourne-les avec le clic droit ou la molette. Un morceau bien placé s'emboîte tout seul.",
-      "Les fragments en fer rouillé sont piégés : en poser un sur la clé te coûte un cœur."
+      "Les fragments en fer rouillé sont piégés : en poser un sur la clé te coûte un cœur.",
+      "Tu as 40 secondes avant que le sablier ne se vide. Sinon, tu perds un cœur et les morceaux se dispersent."
     ]
   },
   "autel_vide": {

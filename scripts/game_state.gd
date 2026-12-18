@@ -167,6 +167,7 @@ func _creer_actions() -> void:
 		"gauche": [KEY_LEFT, KEY_A],
 		"droite": [KEY_RIGHT, KEY_D],
 		"interagir": [KEY_E, KEY_SPACE, KEY_ENTER],
+		"pause": [KEY_ESCAPE, KEY_P],
 	}
 	for action in touches:
 		if not InputMap.has_action(action):

@@ -67,6 +67,12 @@ func arreter(duree := FONDU) -> void:
 		_chemin = "")
 
 
+## Menu pause : la musique baisse (sans s'arrêter), puis revient.
+func assourdir(oui: bool) -> void:
+	if _lecteur.playing and not _lecteur.stream_paused:
+		_fondu(VOLUME - 12.0 if oui else VOLUME, 0.25)
+
+
 func en_cours() -> String:
 	return _chemin if _lecteur.playing and not _lecteur.stream_paused else ""
 

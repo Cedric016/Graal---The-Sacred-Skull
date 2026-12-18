@@ -6,7 +6,9 @@ extends Minijeu
 ##   - clic gauche : saisir et déplacer un morceau ;
 ##   - clic droit ou molette (ou R pendant qu'on le tient) : le tourner d'un quart de tour ;
 ##   - un morceau posé au bon endroit, dans le bon sens, s'emboîte avec un déclic ;
-##   - deux faux fragments en fer rouillé sont piégés : les poser sur la clé coûte un cœur.
+##   - deux faux fragments en fer rouillé sont piégés : les poser sur la clé coûte un cœur ;
+##   - un sablier de 40 secondes : s'il s'écoule, Mark perd un cœur et les morceaux
+##     sont à nouveau dispersés (sablier neuf). À 0 cœur : game over.
 ## Toutes les pièces en place = la clé est reconstituée (défi réussi).
 ##
 ## Pièces générées par tools/preparer_puzzle.py (assets/images/cartes/puzzle/).
@@ -16,6 +18,8 @@ const DOSSIER := "res://assets/images/cartes/puzzle/"
 const CENTRE_CLE := Vector2(640, 345)          # centre de la silhouette, sur le tapis
 const ZONE_TAPIS := Rect2(324, 160, 632, 364)
 const TOLERANCE := 34.0                        # distance d'emboîtement (pixels)
+const DUREE := 40.0                            # sablier (secondes)
+const ALERTE := 10.0                           # le sablier rougit en dessous
 const EMPLACEMENTS := [
 	Vector2(160, 220), Vector2(160, 420), Vector2(170, 610),
 	Vector2(1120, 220), Vector2(1120, 420), Vector2(1110, 610),
@@ -34,11 +38,15 @@ var total := 0
 var actif := false
 var aide_rotation_vue := false
 var aide_faux_vue := false
+var temps_restant := DUREE
 
 var plateau: Node2D
 var silhouette: Sprite2D
 var label_progression: Label
 var label_conseil: Label
+var label_temps: Label
+var sablier_fond: ColorRect
+var sablier: ColorRect
 var flash: ColorRect
 var son_declic: AudioStreamWAV
 var son_zap: AudioStreamWAV
@@ -97,19 +105,10 @@ func _construire() -> void:
 		liste.append({"fichier": f["fichier"], "cible": Vector2.ZERO, "vraie": false})
 	total = infos["pieces"].size()
 
-	var places: Array = EMPLACEMENTS.duplicate()
-	places.shuffle()
-	var tournees := 0
 	for i in liste.size():
 		var d: Dictionary = liste[i]
 		var s := Sprite2D.new()
 		s.texture = load(DOSSIER + d["fichier"])
-		s.position = places[i]
-		# Plus de la moitié des vraies pièces arrivent de travers
-		if randf() < 0.65 or (d["vraie"] and tournees < 3):
-			s.rotation_degrees = [90, 180, 270].pick_random()
-			if d["vraie"]:
-				tournees += 1
 		var ombre := Sprite2D.new()
 		ombre.texture = s.texture
 		ombre.modulate = Color(0, 0, 0, 0.35)
@@ -117,8 +116,8 @@ func _construire() -> void:
 		s.add_child(ombre)
 		plateau.add_child(s)
 		pieces.append({"sprite": s, "ombre": ombre, "image": s.texture.get_image(), "cible": d["cible"],
-				"vraie": d["vraie"], "posee": false, "depart": places[i]})
-		_maj_ombre(pieces[-1], 4.0)
+				"vraie": d["vraie"], "posee": false, "depart": Vector2.ZERO})
+	_disperser()
 
 	# Vignette et lueur de bougie
 	var grad := Gradient.new()
@@ -140,9 +139,84 @@ func _construire() -> void:
 	plateau.add_child(vignette)
 
 
+## Éparpille toutes les pièces autour du tapis, la plupart de travers.
+func _disperser() -> void:
+	var places: Array = EMPLACEMENTS.duplicate()
+	places.shuffle()
+	var tournees := 0
+	posees = 0
+	for i in pieces.size():
+		var p: Dictionary = pieces[i]
+		var s: Sprite2D = p["sprite"]
+		p["posee"] = false
+		p["depart"] = places[i]
+		(p["ombre"] as Sprite2D).visible = true
+		s.position = places[i]
+		s.scale = Vector2.ONE
+		s.modulate = Color.WHITE
+		s.rotation_degrees = 0.0
+		# Plus de la moitié des vraies pièces arrivent de travers
+		if randf() < 0.65 or (p["vraie"] and tournees < 3):
+			s.rotation_degrees = [90, 180, 270].pick_random()
+			if p["vraie"]:
+				tournees += 1
+		plateau.move_child(s, silhouette.get_index() + 1)
+		_maj_ombre(p, 4.0)
+
+
 func _maj_ombre(p: Dictionary, hauteur: float) -> void:
 	var s: Sprite2D = p["sprite"]
 	(p["ombre"] as Sprite2D).position = Vector2(hauteur, hauteur * 1.4).rotated(-s.rotation)
+
+
+# --- Sablier ------------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if not actif:
+		return
+	temps_restant = maxf(0.0, temps_restant - delta)
+	_maj_sablier()
+	if temps_restant <= 0.0:
+		_temps_ecoule()
+
+
+func _maj_sablier() -> void:
+	var ratio := temps_restant / DUREE
+	sablier.size.x = sablier_fond.size.x * ratio
+	var alerte := temps_restant <= ALERTE
+	sablier.color = Color("d9452f") if alerte else Color("c9a13b")
+	if alerte:   # clignote quand il reste peu de temps
+		sablier.modulate.a = 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 1000.0 * 8.0))
+	else:
+		sablier.modulate.a = 1.0
+	label_temps.text = "%d s" % ceili(temps_restant)
+	label_temps.add_theme_color_override("font_color", Color("ff7a5c") if alerte else Color("f3efe6"))
+
+
+## Sablier écoulé : un cœur en moins, la clé se disperse et tout recommence.
+func _temps_ecoule() -> void:
+	actif = false
+	if tenue != null:
+		_maj_ombre(tenue, 4.0)
+		(tenue["sprite"] as Sprite2D).scale = Vector2.ONE
+		tenue = null
+	GameState.perdre_vie()
+	_jouer(son_zap, -2.0)
+	_jouer_fichier(SON_MORT if GameState.vies <= 0 else SON_BLESSURE, -4.0)
+	flash.color = Color(0.9, 0.15, 0.1, 0.4)
+	create_tween().tween_property(flash, "color:a", 0.0, 0.5)
+	_secousse()
+	if GameState.vies <= 0:
+		return   # game over (GameState)
+	await _conseil("Le sablier est vide ! Tu perds un cœur…", 1.6, Color("ff9a4a"))
+	if GameState.fin_de_partie:
+		return
+	_disperser()
+	_maj_hud()
+	temps_restant = DUREE
+	_maj_sablier()
+	_conseil("Les morceaux se sont dispersés : recommence !", 1.8)
+	actif = true
 
 
 # --- Souris -----------------------------------------------------------------------------
@@ -313,7 +387,7 @@ func _victoire() -> void:
 	for i in 6:
 		_etincelles(CENTRE_CLE + Vector2(randf_range(-200, 200), randf_range(-70, 70)))
 	await _conseil("La clé est reconstituée !", 1.8, Color("ffd76a"))
-	terminer(true, 600 + GameState.vies * 100)
+	terminer(true, 600 + GameState.vies * 100 + int(temps_restant) * 10)
 
 
 # --- Effets --------------------------------------------------------------------------------
@@ -367,6 +441,24 @@ func _creer_hud() -> void:
 	coeurs.position = Vector2(1280 - 24 - GameState.VIES_MAX * 38, 12)
 	couche.add_child(coeurs)
 
+	# Sablier : barre dorée qui se vide (rouge à la fin), secondes à droite
+	var titre_sablier := _label("Sablier", Vector2(640, 4), 20)
+	couche.add_child(titre_sablier)
+	sablier_fond = ColorRect.new()
+	sablier_fond.color = Color(0.2, 0.15, 0.12)
+	sablier_fond.position = Vector2(640, 34)
+	sablier_fond.size = Vector2(330, 10)
+	sablier_fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	couche.add_child(sablier_fond)
+	sablier = ColorRect.new()
+	sablier.position = sablier_fond.position
+	sablier.size = sablier_fond.size
+	sablier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	couche.add_child(sablier)
+	label_temps = _label("", Vector2(980, 20), 22)
+	label_temps.size = Vector2(70, 30)
+	couche.add_child(label_temps)
+
 	var aide := _label("Clic gauche : saisir et déplacer    Clic droit / molette : tourner    Seuls les fragments en or appartiennent à la clé",
 			Vector2(0, 690), 18)
 	aide.size = Vector2(1280, 26)
@@ -387,6 +479,7 @@ func _creer_hud() -> void:
 	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	couche.add_child(flash)
 	_maj_hud()
+	_maj_sablier()
 
 
 func _label(texte: String, pos: Vector2, taille: int) -> Label:
