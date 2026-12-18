@@ -16,6 +16,11 @@ signal fini(reussi: bool, score: int)
 var _termine := false
 
 
+func _enter_tree() -> void:
+	# le minijeu a sa propre musique : celle du lieu se met en pause (et reprendra au retour)
+	Musique.suspendre()
+
+
 func terminer(reussi: bool, score: int) -> void:
 	# Mark est mort pendant le minijeu : GameState ramène déjà au début de l'aventure.
 	if _termine or GameState.fin_de_partie:

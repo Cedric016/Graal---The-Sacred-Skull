@@ -32,12 +32,20 @@ extends Node2D
 
 var _label_hud: Label
 
+## Musique de fond par lieu : celle du donjon dans toutes ses salles, rien dans la forêt.
+const MUSIQUE_DONJON := "res://assets/audio/music/music_dungeon.ogg"
+const MUSIQUES := {
+	"donjon": MUSIQUE_DONJON, "reservoir": MUSIQUE_DONJON, "armurerie": MUSIQUE_DONJON,
+	"laboratoire": MUSIQUE_DONJON, "relique": MUSIQUE_DONJON,
+}
+
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(couleur_fond)
 	_creer_murs()
 	_creer_hud()
 	_placer_joueur()
+	Musique.jouer(MUSIQUES.get(nom_lieu, ""))
 	if has_node("Borne"):
 		get_node("Borne").active.connect(lancer_minijeu)
 	GameState.objet_ajoute.connect(_on_objet_ajoute)

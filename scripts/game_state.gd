@@ -11,6 +11,7 @@ signal vies_changees(vies: int)
 const VIES_MAX := 3
 ## Scène où l'aventure (re)commence.
 const SCENE_DEPART := "res://scenes/foret.tscn"
+const SCENE_MENU := "res://scenes/menu_principal.tscn"
 ## Les trois minijeux qui donnent une clé, dans l'ordre (clé 1, 2, 3).
 const MINIJEUX_CLES := ["explosifs", "armurerie", "laboratoire"]
 
@@ -124,11 +125,23 @@ func perdre_vie(nombre: int = 1) -> void:
 
 func _perdre_partie() -> void:
 	fin_de_partie = true
-	# laisse le temps à Mark de s'effondrer (AnimationMort.DUREE) avant le dialogue
-	await get_tree().create_timer(AnimationMort.DUREE + 0.5).timeout
-	await Dialogue.jouer("partie_perdue")
+	# laisse le temps à Mark de s'effondrer (AnimationMort.DUREE) avant l'écran de game over
+	await get_tree().create_timer(AnimationMort.DUREE + 0.4).timeout
+	var ecran_present := get_tree().root.get_children().any(func(n): return n is EcranGameOver)
+	if ecran_present:
+		return
+	# Phrase sous le titre : 1re ligne du dialogue « partie_perdue » (modifiable dans le JSON)
+	var texte := "Mark s'effondre. Le donjon garde ses secrets... pour cette fois."
+	var d: Dictionary = Dialogue._donnees.get("partie_perdue", {})
+	if not d.get("lignes", []).is_empty():
+		texte = str(d["lignes"][0])
+	var choix := await EcranGameOver.afficher(get_tree(), texte)
 	reinitialiser()
-	Transition.aller_vers(SCENE_DEPART)
+	Transition.aller_vers(SCENE_DEPART if choix == EcranGameOver.RECOMMENCER else SCENE_MENU, 0.6)
+	await get_tree().create_timer(0.65).timeout     # rideau fermé : on retire l'écran
+	for n in get_tree().root.get_children():
+		if n is EcranGameOver:
+			n.queue_free()
 
 
 # --- Divers -----------------------------------------------------------------
