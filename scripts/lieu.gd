@@ -38,6 +38,8 @@ const MUSIQUES := {
 	"donjon": MUSIQUE_DONJON, "reservoir": MUSIQUE_DONJON, "armurerie": MUSIQUE_DONJON,
 	"laboratoire": MUSIQUE_DONJON, "relique": MUSIQUE_DONJON,
 }
+## Salles plongées dans la pénombre (lampe de Mark, torches) : voir obscurite.gd.
+const LIEUX_SOMBRES := ["donjon", "reservoir", "armurerie", "laboratoire", "relique"]
 
 
 func _ready() -> void:
@@ -46,6 +48,8 @@ func _ready() -> void:
 	_creer_hud()
 	_placer_joueur()
 	Musique.jouer(MUSIQUES.get(nom_lieu, ""))
+	if nom_lieu in LIEUX_SOMBRES:
+		add_child(Obscurite.new())
 	if has_node("Borne"):
 		get_node("Borne").active.connect(lancer_minijeu)
 	GameState.objet_ajoute.connect(_on_objet_ajoute)

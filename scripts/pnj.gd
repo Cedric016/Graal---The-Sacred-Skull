@@ -38,7 +38,11 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color("222E76"), 3.0)
 		draw_circle(Vector2(-7, -5), 3, Color("222E76"))
 		draw_circle(Vector2(7, -5), 3, Color("222E76"))
-		_dessiner_texte(nom_affiche, Vector2(0, -34))
-	else:
-		_dessiner_texte(nom_affiche, Vector2(0, -hauteur_texte))
-	_dessiner_invite()
+	if etiquette_externe == null:
+		dessiner_textes(self)
+
+
+func dessiner_textes(ci: CanvasItem) -> void:
+	var hauteur := hauteur_texte if has_node("Sprite") else 34.0
+	_dessiner_texte(nom_affiche, Vector2(0, -hauteur), ci)
+	_dessiner_invite(ci)

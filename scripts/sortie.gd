@@ -15,6 +15,8 @@ extends Area2D
 @export var taille := Vector2(160, 160)
 ## Dessine le rectangle et le libellé (utile en prototype ; à couper sur un vrai décor).
 @export var dessiner_zone := true
+## Dans une salle obscure, le libellé est dessiné par ce nœud (voir obscurite.gd).
+var etiquette_externe: CanvasItem = null
 
 
 func _ready() -> void:
@@ -45,5 +47,11 @@ func _draw() -> void:
 	var rect := Rect2(-taille / 2.0, taille)
 	draw_rect(rect, Color(0.13, 0.18, 0.46, 0.18))
 	draw_rect(rect, Color("222E76"), false, 3.0)
-	draw_string(Polices.TITRE, Vector2(-taille.x / 2.0, 8), libelle,
-			HORIZONTAL_ALIGNMENT_CENTER, taille.x, 24, Color("222E76"))
+	if etiquette_externe == null:
+		dessiner_textes(self)
+
+
+func dessiner_textes(ci: CanvasItem) -> void:
+	if dessiner_zone:
+		ci.draw_string(Polices.TITRE, Vector2(-taille.x / 2.0, 8), libelle,
+				HORIZONTAL_ALIGNMENT_CENTER, taille.x, 24, Color("222E76"))

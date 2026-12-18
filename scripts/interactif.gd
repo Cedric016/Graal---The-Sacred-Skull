@@ -14,6 +14,9 @@ signal active
 
 ## Vrai quand le joueur est à portée (mis à jour par le joueur).
 var proche := false
+## Dans une salle obscure, le nom est dessiné par ce nœud, au-dessus de l'obscurité
+## (voir obscurite.gd) ; sinon (null) il est dessiné ici.
+var etiquette_externe: CanvasItem = null
 
 
 func interagir() -> void:
@@ -23,6 +26,8 @@ func interagir() -> void:
 func set_proche(valeur: bool) -> void:
 	proche = valeur
 	queue_redraw()
+	if etiquette_externe:
+		etiquette_externe.queue_redraw()
 
 
 func _draw() -> void:
@@ -30,24 +35,34 @@ func _draw() -> void:
 	if not has_node("Sprite"):
 		draw_rect(Rect2(-22, -22, 44, 44), Color("F5B700"))
 		draw_rect(Rect2(-22, -22, 44, 44), Color("222E76"), false, 3.0)
-	_dessiner_texte(libelle, Vector2(0, -hauteur_texte))
-	_dessiner_invite()
+	if etiquette_externe == null:
+		dessiner_textes(self)
 
 
-func _dessiner_texte(texte: String, position_texte: Vector2) -> void:
+## Nom et invite « E », dessinés sur ci (l'objet lui-même, ou son étiquette externe).
+func dessiner_textes(ci: CanvasItem) -> void:
+	_dessiner_texte(libelle, Vector2(0, -hauteur_texte), ci)
+	_dessiner_invite(ci)
+
+
+func _dessiner_texte(texte: String, position_texte: Vector2, ci: CanvasItem = null) -> void:
+	if ci == null:
+		ci = self
 	# Largeur calculée d'après le texte : les noms longs ne sont plus coupés.
 	var police := Polices.TITRE
 	var largeur := maxf(120.0, police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 8.0)
 	# contour sombre pour rester lisible sur tous les décors
-	draw_string_outline(police, position_texte - Vector2(largeur / 2.0, 0), texte,
+	ci.draw_string_outline(police, position_texte - Vector2(largeur / 2.0, 0), texte,
 			HORIZONTAL_ALIGNMENT_CENTER, largeur, 19, 5, Color("14161F"))
-	draw_string(police, position_texte - Vector2(largeur / 2.0, 0), texte,
+	ci.draw_string(police, position_texte - Vector2(largeur / 2.0, 0), texte,
 			HORIZONTAL_ALIGNMENT_CENTER, largeur, 19, couleur_texte)
 
 
-func _dessiner_invite() -> void:
+func _dessiner_invite(ci: CanvasItem = null) -> void:
+	if ci == null:
+		ci = self
 	if proche:
 		var y := -hauteur_texte - 32
-		draw_circle(Vector2(0, y), 14, Color("222E76"))
-		draw_string(Polices.TITRE, Vector2(-14, y + 6), "E",
+		ci.draw_circle(Vector2(0, y), 14, Color("222E76"))
+		ci.draw_string(Polices.TITRE, Vector2(-14, y + 6), "E",
 				HORIZONTAL_ALIGNMENT_CENTER, 28, 18, Color.WHITE)
