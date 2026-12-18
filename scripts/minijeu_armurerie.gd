@@ -570,10 +570,9 @@ func _touche() -> void:
 		# Plus de cœur : Mark s'effondre, GameState ramène au début de l'aventure.
 		actif = false
 		_vider_salves()
-		mark.play("idle_front")
-		var t := create_tween()
-		t.tween_property(mark, "rotation", PI / 2.0, 0.4)
-		t.parallel().tween_property(mark, "modulate", Color(0.6, 0.4, 0.4, 0.8), 0.4)
+		mark.play("death")  # sprite de mort (player_death.png)
+		mark.modulate = Color.WHITE
+		mark.rotation = 0.0
 
 
 func _victoire() -> void:

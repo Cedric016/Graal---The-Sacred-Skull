@@ -413,6 +413,7 @@ func _explosion() -> void:
 	GameState.perdre_vie()   # l'explosion coûte un cœur (à 0, l'aventure recommence)
 	if GameState.vies <= 0:
 		_jouer_son(SON_MORT)  # Mark meurt : son de mort
+		mark.play("death")    # sprite de mort (player_death.png)
 	_finir(false)
 
 
