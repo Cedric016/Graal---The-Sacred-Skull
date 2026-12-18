@@ -47,6 +47,8 @@ const MUSIQUES := {
 }
 ## Salles plongées dans la pénombre (lampe de Mark, torches) : voir obscurite.gd.
 const LIEUX_SOMBRES := ["donjon", "reservoir", "armurerie", "laboratoire", "relique"]
+## Lieux extérieurs : bruits de pas dans l'herbe (voir joueur.gd).
+const LIEUX_HERBE := ["foret"]
 
 
 func _ready() -> void:
@@ -133,6 +135,7 @@ func _placer_joueur() -> void:
 	if joueur == null:
 		push_warning("Aucun noeud « Joueur » dans ce lieu.")
 		return
+	joueur.pas_herbe = nom_lieu in LIEUX_HERBE
 	var repere := GameState.point_arrivee
 	if repere != "" and has_node(repere):
 		joueur.position = get_node(repere).position

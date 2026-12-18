@@ -18,6 +18,21 @@ const SON_BLESSURE := "res://assets/audio/player/status/player_hurt.wav"
 const SON_MORT := "res://assets/audio/player/status/player_death.wav"
 const TEX_CLE := "res://assets/images/sprites/relics/key_complete.png"
 
+## Bruits de pas dans l'herbe. Chaque fichier contient deux pas : on en joue un par
+## foulée, en alternance (début et fin de chacun, en secondes).
+const SON_PAS_HERBE := "res://assets/audio/player/footsteps/grass_footstep_%d.wav"
+const NB_PAS_HERBE := 4
+const EXTRAITS_PAS := [Vector2(0.085, 0.31), Vector2(0.385, 0.62)]
+const VOLUME_PAS := 6.0          # dB (les fichiers sont enregistrés très bas)
+const INTERVALLE_PAS := 0.25     # deux pas par cycle de marche (4 images à 8 images/s)
+
+## Vrai à l'extérieur du donjon : Mark fait des bruits de pas dans l'herbe (voir lieu.gd).
+var pas_herbe := false
+var _son_pas: AudioStreamPlayer
+var _sons_herbe: Array[AudioStream] = []
+var _prochain_pas := 0.0
+var _extrait := 0
+
 ## Les clés que Mark porte flottent près de lui (jusqu'à ce qu'il les pose sur l'autel).
 var _cles: Node2D
 var _temps := 0.0
@@ -35,6 +50,8 @@ func _ready() -> void:
 	GameState.objet_ajoute.connect(_maj_cles.unbind(1))
 	GameState.drapeau_pose.connect(_maj_cles.unbind(1))
 	_maj_cles()
+	_son_pas = AudioStreamPlayer.new()
+	add_child(_son_pas)
 
 
 func _maj_cles() -> void:
@@ -67,6 +84,29 @@ func _physics_process(delta: float) -> void:
 		velocity = Input.get_vector("gauche", "droite", "haut", "bas") * vitesse
 	move_and_slide()
 	_animer()
+	_bruits_de_pas(delta)
+
+
+## Un pas à chaque foulée tant que Mark avance ; silence dès qu'il s'arrête.
+func _bruits_de_pas(delta: float) -> void:
+	# fin de l'extrait : ne pas déborder sur le pas suivant du fichier
+	if _son_pas.playing and _son_pas.get_playback_position() >= EXTRAITS_PAS[_extrait].y:
+		_son_pas.stop()
+	if not pas_herbe or mort or velocity.length() < 1.0:
+		_prochain_pas = 0.0
+		return
+	_prochain_pas -= delta
+	if _prochain_pas > 0.0:
+		return
+	_prochain_pas += INTERVALLE_PAS
+	if _sons_herbe.is_empty():
+		for i in NB_PAS_HERBE:
+			_sons_herbe.append(load(SON_PAS_HERBE % (i + 1)))
+	_extrait = 1 - _extrait
+	_son_pas.stream = _sons_herbe.pick_random()
+	_son_pas.pitch_scale = randf_range(0.92, 1.08)
+	_son_pas.volume_db = VOLUME_PAS + randf_range(-1.5, 1.0)
+	_son_pas.play(EXTRAITS_PAS[_extrait].x)
 
 
 func _animer() -> void:
