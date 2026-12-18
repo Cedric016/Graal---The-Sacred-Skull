@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cmryjxuc6gu6u" path="res://assets/images/sprites/player/normalized/player_walk_back.png" id="6"]
 [ext_resource type="Texture2D" uid="uid://bsulo1mr5xxxn" path="res://assets/images/sprites/player/normalized/player_walk_left.png" id="7"]
 [ext_resource type="Texture2D" uid="uid://dxwpfy6pmjmoc" path="res://assets/images/sprites/player/normalized/player_walk_right.png" id="8"]
-[ext_resource type="Texture2D" uid="uid://lq7fqbk8anb" path="res://assets/images/sprites/player/player_death.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/images/sprites/player/normalized/player_death.png" id="9"]
 
 [sub_resource type="AtlasTexture" id="idle_back_0"]
 atlas = ExtResource("2")

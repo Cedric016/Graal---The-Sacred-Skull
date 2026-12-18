@@ -125,10 +125,32 @@ def traiter(nom, echelle):
     print(f"  {nom}: frames {tailles}")
 
 
+# Pose de mort (Mark allongé) : une seule image, dessinée bien plus grande que les
+# autres planches. Réduite pour que la tête garde la taille qu'elle a debout, puis
+# posée dans une case plus large (le corps est couché) avec la même ligne de sol.
+MORT = "player_death.png"
+MORT_ECHELLE = 0.6
+MORT_W = 144
+
+
+def traiter_mort():
+    img = Image.open(SOURCE / MORT).convert("RGBA")
+    img = img.resize((round(img.width * MORT_ECHELLE), round(img.height * MORT_ECHELLE)), Image.NEAREST)
+    img, _ = nettoyer(img)
+    img = img.crop(img.getbbox())
+    if img.width > MORT_W - 4 or img.height > FEET_Y:
+        raise ValueError(f"{MORT} trop grande : {img.size}")
+    case = Image.new("RGBA", (MORT_W, CELL_H), (0, 0, 0, 0))
+    case.alpha_composite(img, ((MORT_W - img.width) // 2, FEET_Y - img.height))
+    case.save(SORTIE / MORT)
+    print(f"  {MORT}: {img.size} dans une case de {MORT_W}x{CELL_H}")
+
+
 def main():
     SORTIE.mkdir(exist_ok=True)
     for nom, echelle in PLANCHES.items():
         traiter(nom, echelle)
+    traiter_mort()
 
 
 if __name__ == "__main__":

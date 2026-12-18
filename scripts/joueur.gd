@@ -104,13 +104,13 @@ func blesser() -> void:
 	t.tween_property($Sprite, "self_modulate", Color.WHITE, 0.4)
 
 
-## Dernier cœur perdu : Mark prend le sprite de mort (player_death.png).
+## Dernier cœur perdu : Mark chancelle, s'effondre et reste allongé (voir animation_mort.gd).
 func _mourir() -> void:
 	mort = true
 	velocity = Vector2.ZERO
 	invulnerable = 0.0
-	$Sprite.modulate = Color.WHITE
-	$Sprite.play("death")
+	_cles.visible = false
+	AnimationMort.jouer($Sprite)
 
 
 func _unhandled_input(event: InputEvent) -> void:

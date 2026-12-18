@@ -570,9 +570,7 @@ func _touche() -> void:
 		# Plus de cœur : Mark s'effondre, GameState ramène au début de l'aventure.
 		actif = false
 		_vider_salves()
-		mark.play("death")  # sprite de mort (player_death.png)
-		mark.modulate = Color.WHITE
-		mark.rotation = 0.0
+		AnimationMort.jouer(mark)   # il chancelle et s'effondre (animation_mort.gd)
 
 
 func _victoire() -> void:

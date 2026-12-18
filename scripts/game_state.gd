@@ -124,7 +124,8 @@ func perdre_vie(nombre: int = 1) -> void:
 
 func _perdre_partie() -> void:
 	fin_de_partie = true
-	await get_tree().create_timer(0.7).timeout
+	# laisse le temps à Mark de s'effondrer (AnimationMort.DUREE) avant le dialogue
+	await get_tree().create_timer(AnimationMort.DUREE + 0.5).timeout
 	await Dialogue.jouer("partie_perdue")
 	reinitialiser()
 	Transition.aller_vers(SCENE_DEPART)
