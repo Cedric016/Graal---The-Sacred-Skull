@@ -9,7 +9,8 @@ extends Node2D
 ##   - le dialogue d'arrivée (joué une seule fois) ;
 ##   - le lancement du minijeu quand Mark touche la stèle (après les règles) ;
 ##   - l'affichage des cœurs (points de vie) ;
-##   - une petite barre d'information (titre du lieu et objets).
+##   - une petite barre d'information (clés et objets) ;
+##   - le nom du lieu, affiché quelques secondes en bas à droite à l'entrée.
 ##
 ## Repères attendus dans la scène (noeuds nommés) :
 ##   Joueur  : instance de joueur.tscn
@@ -31,6 +32,12 @@ extends Node2D
 @export var couleur_hud := Color("222E76")
 
 var _label_hud: Label
+var _couche_hud: CanvasLayer
+
+## Nom du lieu à l'entrée, en bas à droite : apparition, maintien, disparition (secondes).
+const NOM_APPARITION := 0.4
+const NOM_MAINTIEN := 2.0
+const NOM_DISPARITION := 1.0
 
 ## Musique de fond par lieu : celle du donjon dans toutes ses salles, rien dans la forêt.
 const MUSIQUE_DONJON := "res://assets/audio/music/music_dungeon.ogg"
@@ -47,6 +54,9 @@ func _ready() -> void:
 	_creer_murs()
 	_creer_hud()
 	_placer_joueur()
+	# Les noms écrits près des portes sont masqués : le nom du lieu s'affiche à l'entrée.
+	if has_node("Etiquettes"):
+		get_node("Etiquettes").visible = false
 	Musique.jouer(MUSIQUES.get(nom_lieu, ""))
 	if nom_lieu in LIEUX_SOMBRES:
 		add_child(Obscurite.new())
@@ -62,13 +72,43 @@ func _sequence_arrivee() -> void:
 	await get_tree().process_frame
 	while Transition.occupe:
 		await get_tree().process_frame
-	if dialogue_arrivee != "" and not GameState.a_drapeau("vu_" + nom_lieu):
+	var arrivee := dialogue_arrivee != "" and not GameState.a_drapeau("vu_" + nom_lieu)
+	var reussite := dialogue_reussite != "" and GameState.minijeu_reussi(minijeu_nom) \
+			and not GameState.a_drapeau("vu_reussite_" + nom_lieu)
+	_annoncer_lieu(arrivee or reussite)
+	if arrivee:
 		GameState.poser_drapeau("vu_" + nom_lieu)
 		await Dialogue.jouer(dialogue_arrivee)
-	if dialogue_reussite != "" and GameState.minijeu_reussi(minijeu_nom) \
-			and not GameState.a_drapeau("vu_reussite_" + nom_lieu):
+	if reussite:
 		GameState.poser_drapeau("vu_reussite_" + nom_lieu)
 		await Dialogue.jouer(dialogue_reussite)
+
+
+## Affiche le nom du lieu en bas à droite, puis l'efface progressivement.
+## avec_dialogue : placé au-dessus de la boîte de dialogue, qui occupe le bas de l'écran.
+func _annoncer_lieu(avec_dialogue: bool) -> void:
+	var nom := Label.new()
+	nom.name = "NomLieu"
+	nom.text = titre
+	nom.theme_type_variation = &"Titre"
+	nom.add_theme_font_size_override("font_size", 40)
+	nom.add_theme_color_override("font_color", Color("F2C45A"))
+	nom.add_theme_color_override("font_outline_color", Color("14161F"))
+	nom.add_theme_constant_override("outline_size", 10)
+	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nom.size = Vector2(700, 56)
+	var place := Vector2(taille_ecran.x - 40 - nom.size.x, 410.0 if avec_dialogue else 636.0)
+	nom.position = place + Vector2(30, 0)
+	nom.modulate.a = 0.0
+	_couche_hud.add_child(nom)
+	var t := nom.create_tween()
+	t.tween_property(nom, "modulate:a", 1.0, NOM_APPARITION)
+	t.parallel().tween_property(nom, "position", place, NOM_APPARITION) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_interval(NOM_MAINTIEN)
+	t.tween_property(nom, "modulate:a", 0.0, NOM_DISPARITION)
+	t.tween_callback(nom.queue_free)
 
 
 ## Lance le minijeu du lieu (appelée quand Mark touche la stèle) :
@@ -127,6 +167,7 @@ func _creer_hud() -> void:
 	var couche := CanvasLayer.new()
 	couche.layer = 10
 	add_child(couche)
+	_couche_hud = couche
 	_label_hud = Label.new()
 	_label_hud.position = Vector2(24, 14)
 	_label_hud.theme_type_variation = &"Titre"
@@ -144,7 +185,7 @@ func _creer_hud() -> void:
 
 
 func _maj_hud() -> void:
-	var texte := titre + "   |   Clés sur l'autel : " + str(GameState.cles_posees()) + " / 3"
+	var texte := "Clés sur l'autel : " + str(GameState.cles_posees()) + " / 3"
 	var portees := GameState.cles_portees().size()
 	if portees > 0:
 		texte += "   |   En poche : " + str(portees)
