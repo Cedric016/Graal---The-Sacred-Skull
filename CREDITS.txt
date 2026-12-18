@@ -3,8 +3,18 @@ GRAAL - Crédits des ressources
 
 Graphismes
 ----------
-Personnages, objets, portes et décors (assets/images/sprites/) : équipe GRAAL.
+Personnages, objets, portes et décors (assets/images/sprites/) : Cédric 4208.
 
 Tuiles et objets des salles et de la forêt (assets/images/cartes/) : dessinés
 par programme pour le projet (tools/dessiner_tuiles.py et
 tools/construire_cartes.py). Aucune ressource externe, aucune licence tierce.
+
+Son
+
+---------
+Main menu music : générer par IA
+music minigame : elevenlabs.io
+music dungeon : freesound.org 
+ending music : pixabay.com / Fairy Tales , Fairies
+
+tous les sons du jeu : freesound.org
