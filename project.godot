@@ -10,9 +10,12 @@ config_version=5
 
 [application]
 
-config/name="Projet Exploration"
+config/name="Graal - The Sacred Skull"
+config/version="1.0.0"
 run/main_scene="res://scenes/menu_principal.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://assets/images/logos/graal_icon.png"
+config/windows_native_icon="res://assets/images/logos/graal_icon.ico"
 
 [autoload]
 
