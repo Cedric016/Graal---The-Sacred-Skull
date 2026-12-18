@@ -754,6 +754,9 @@ def construire():
         "eau_bd": (0, 1, 0, 1),
     }.items():
         tuiles[nom] = eau(rng, h, b, g, dr)
+    # Suite du seuil du bas (ligne 11 des salles) : sa dernière rangée de pixels, étirée
+    bas = tuiles["seuil_bas"]
+    tuiles["seuil_bas_fin"] = bas.crop((0, T - 1, T, T)).resize((T, T), Image.NEAREST)
 
     colonnes = 8
     atlas = Image.new("RGBA", (colonnes * T, ((len(tuiles) + colonnes - 1) // colonnes) * T))

@@ -12,9 +12,10 @@ Principe (pour que Mark ne traverse rien) :
   - portes, piliers, statues… = sprites séparés, collision à leur base,
     triés en profondeur avec Mark (y_sort).
 
-Grille : 20 x 11 tuiles de 64 px (tuiles de 32 px affichées x2).
+Écran : 1280 x 720. Grille : 20 x 11 tuiles de 64 px (tuiles de 32 px affichées x2),
+plus une ligne 11 coupée par le bord de l'écran (16 px visibles) : 11 x 64 = 704 seulement.
   ligne 0 : dessus du mur du fond · ligne 1 : face de briques
-  lignes 2 à 9 : sol · ligne 10 : mur du bas · colonnes 0 et 19 : murs latéraux
+  lignes 2 à 9 : sol · lignes 10 et 11 : mur du bas · colonnes 0 et 19 : murs latéraux
 
 Utilisation :
   python tools/construire_cartes.py <dossier des aperçus>
@@ -100,6 +101,12 @@ def plan(sol_de, gauche=(), droite=(), bas=(9, 10), escalier_bas=False, graine=1
             murs[(c, 10)] = "escalier"
         else:
             sol[(c, 10)] = "seuil_bas"
+    # Ligne 11 : prolonge le mur et les passages jusqu'au bord de l'écran (720 px)
+    for c in range(COLS):
+        if c not in bas:
+            murs[(c, 11)] = "chaperon" if c % 3 else "chaperon_2"
+        else:
+            sol[(c, 11)] = "seuil_bas_fin"
     return sol, murs
 
 
