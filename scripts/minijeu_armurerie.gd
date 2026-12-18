@@ -59,6 +59,7 @@ const TEX_BANNIERE := "res://assets/images/sprites/decorations/banner_royal.png"
 const FRAMES_MARK := "res://assets/images/sprites/player/joueur_frames.tres"
 const MUSIQUE := "res://assets/audio/music/music_minigame.ogg"
 const SON_BLESSURE := "res://assets/audio/player/status/player_hurt.wav"
+const SON_MORT := "res://assets/audio/player/status/player_death.wav"
 const SON_VICTOIRE := "res://assets/audio/ui/ui_victory.wav"
 const SON_PALIER := "res://assets/audio/ui/ui_confirm.wav"
 
@@ -556,7 +557,10 @@ func _poussiere(pos: Vector2) -> void:
 func _touche() -> void:
 	invulnerable = 1.3
 	GameState.perdre_vie()
-	_jouer_fichier(SON_BLESSURE, 0.0)
+	if GameState.vies <= 0:
+		_jouer_fichier(SON_MORT, 0.0)  # dernier cœur perdu : son de mort
+	else:
+		_jouer_fichier(SON_BLESSURE, 0.0)
 	flash.color = Color(0.9, 0.1, 0.1, 0.42)
 	create_tween().tween_property(flash, "color:a", 0.0, 0.35)
 	mark.self_modulate = Color(1, 0.3, 0.3)

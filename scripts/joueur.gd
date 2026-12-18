@@ -13,6 +13,7 @@ var direction := "front"
 var invulnerable := 0.0
 
 const SON_BLESSURE := "res://assets/audio/player/status/player_hurt.wav"
+const SON_MORT := "res://assets/audio/player/status/player_death.wav"
 
 
 func _ready() -> void:
@@ -55,9 +56,10 @@ func blesser() -> void:
 		return
 	invulnerable = 1.2
 	GameState.perdre_vie()
-	if ResourceLoader.exists(SON_BLESSURE):
+	var chemin_son := SON_MORT if GameState.vies <= 0 else SON_BLESSURE  # dernier cœur : son de mort
+	if ResourceLoader.exists(chemin_son):
 		var son := AudioStreamPlayer.new()
-		son.stream = load(SON_BLESSURE)
+		son.stream = load(chemin_son)
 		add_child(son)
 		son.play()
 		son.finished.connect(son.queue_free)

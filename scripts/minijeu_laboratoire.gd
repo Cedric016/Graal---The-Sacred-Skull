@@ -182,7 +182,7 @@ func _sur_clic_fragment(btn: Button, est_bon: bool) -> void:
 		GameState.perdre_vie()
 		vies = GameState.vies
 		btn.modulate = Color(0.9, 0.25, 0.25, 1.0)
-		_jouer_son("res://assets/audio/hurt.wav")
+		_jouer_son("res://assets/audio/player/status/player_death.wav" if vies <= 0 else "res://assets/audio/player/status/player_hurt.wav")
 		rect_flash.color = Color(0.9, 0.15, 0.15, 0.45)
 		var t_flash := create_tween()
 		t_flash.tween_property(rect_flash, "color:a", 0.0, 0.28)

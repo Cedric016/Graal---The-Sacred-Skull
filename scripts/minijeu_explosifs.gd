@@ -70,6 +70,8 @@ const SON_POUSSE := "res://assets/audio/environment/doors/stone_door.wav"
 const SON_NIVEAU := "res://assets/audio/ui/ui_confirm.wav"
 const SON_VICTOIRE := "res://assets/audio/ui/ui_victory.wav"
 const SON_ECHEC := "res://assets/audio/ui/ui_game_over.wav"
+const MUSIQUE := "res://assets/audio/music/music_minigame.ogg"
+const SON_MORT := "res://assets/audio/player/status/player_death.wav"
 
 var niveau := 0
 var temps_restant := 0.0
@@ -106,6 +108,7 @@ func _ready() -> void:
 	temps_restant = duree_secondes
 	_creer_hud()
 	_charger_niveau(0)
+	_lancer_musique()
 
 
 # --- Construction ---------------------------------------------------------------
@@ -408,6 +411,8 @@ func _explosion() -> void:
 	temps_restant = 0.0
 	_maj_meche()
 	GameState.perdre_vie()   # l'explosion coûte un cœur (à 0, l'aventure recommence)
+	if GameState.vies <= 0:
+		_jouer_son(SON_MORT)  # Mark meurt : son de mort
 	_finir(false)
 
 
@@ -534,6 +539,19 @@ func _annoncer(texte: String, couleur: Color) -> void:
 	t.tween_property(label_annonce, "scale", Vector2(1.0, 1.0), 0.18).set_trans(Tween.TRANS_BACK)
 	await get_tree().create_timer(1.2).timeout
 	label_annonce.visible = false
+
+
+func _lancer_musique() -> void:
+	if not ResourceLoader.exists(MUSIQUE):
+		return
+	var flux: AudioStream = load(MUSIQUE)
+	if flux is AudioStreamOggVorbis:
+		(flux as AudioStreamOggVorbis).loop = true
+	var lecteur := AudioStreamPlayer.new()
+	lecteur.stream = flux
+	lecteur.volume_db = -10.0
+	add_child(lecteur)
+	lecteur.play()
 
 
 func _jouer_son(chemin: String, volume_db := 0.0) -> void:
