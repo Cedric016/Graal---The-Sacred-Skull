@@ -11,6 +11,8 @@ extends CharacterBody2D
 var direction := "front"
 ## Temps d'invulnérabilité restant après une blessure (en secondes).
 var invulnerable := 0.0
+## Vrai une fois le dernier cœur perdu : l'animation de mort remplace idle/walk.
+var mort := false
 
 const SON_BLESSURE := "res://assets/audio/player/status/player_hurt.wav"
 const SON_MORT := "res://assets/audio/player/status/player_death.wav"
@@ -69,6 +71,8 @@ func _physics_process(delta: float) -> void:
 
 func _animer() -> void:
 	var sprite: AnimatedSprite2D = $Sprite
+	if mort:
+		return
 	if velocity.length() < 1.0:
 		sprite.play("idle_" + direction)
 		return
@@ -92,9 +96,21 @@ func blesser() -> void:
 		add_child(son)
 		son.play()
 		son.finished.connect(son.queue_free)
+	if GameState.vies <= 0:
+		_mourir()
+		return
 	var t := create_tween()
 	$Sprite.self_modulate = Color(1, 0.35, 0.35)
 	t.tween_property($Sprite, "self_modulate", Color.WHITE, 0.4)
+
+
+## Dernier cœur perdu : Mark prend le sprite de mort (player_death.png).
+func _mourir() -> void:
+	mort = true
+	velocity = Vector2.ZERO
+	invulnerable = 0.0
+	$Sprite.modulate = Color.WHITE
+	$Sprite.play("death")
 
 
 func _unhandled_input(event: InputEvent) -> void:
