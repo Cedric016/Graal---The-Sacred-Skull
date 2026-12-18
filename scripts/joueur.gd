@@ -13,6 +13,12 @@ var direction := "front"
 var invulnerable := 0.0
 
 const SON_BLESSURE := "res://assets/audio/player/status/player_hurt.wav"
+const SON_MORT := "res://assets/audio/player/status/player_death.wav"
+const TEX_CLE := "res://assets/images/sprites/relics/key_complete.png"
+
+## Les clés que Mark porte flottent près de lui (jusqu'à ce qu'il les pose sur l'autel).
+var _cles: Node2D
+var _temps := 0.0
 
 
 func _ready() -> void:
@@ -111,4 +117,3 @@ func _on_zone_area_entered(cible: Area2D) -> void:
 func _on_zone_area_exited(cible: Area2D) -> void:
 	if cible.has_method("set_proche"):
 		cible.set_proche(false)
-
